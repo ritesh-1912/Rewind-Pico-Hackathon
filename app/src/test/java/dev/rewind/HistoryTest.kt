@@ -49,4 +49,32 @@ class HistoryTest : Archive {
         }
         assertEquals(2, desks.size)
     }
+
+    @Test fun failedRecoveryWriteAbortsRestore() {
+        val unavailable = object : Archive by this {
+            override fun append(name: String, desk: Desk): Long = throw java.io.IOException("Disk full")
+        }
+        val working = b.remove(2)
+        val result = runCatching { unavailable.change(current, working, Operation.Restore(0)) }
+        assertTrue(result.exceptionOrNull() is java.io.IOException)
+        assertEquals(b, current.desk)
+        assertEquals(2, desks.size)
+    }
+
+    @Test fun corruptDestinationIsRejectedBeforeRecoveryWrite() {
+        val corrupt = object : Archive by this {
+            override fun read(id: Long): Desk = throw IllegalArgumentException("Invalid frame")
+        }
+        assertTrue(runCatching { corrupt.change(current, b.remove(1), Operation.Restore(0)) }.isFailure)
+        assertEquals(2, desks.size)
+    }
+
+    @Test fun savingAfterRestoreKeepsUndoAndBothVersions() {
+        val restored = change(current, b, Operation.Restore(0))
+        val newDesk = a.remove(3)
+        val saved = change(restored, newDesk, Operation.Save("Shortlist"))
+        assertEquals(b, change(saved, newDesk, Operation.Undo).desk)
+        assertEquals(newDesk, read(2))
+        assertEquals(a, read(0))
+    }
 }

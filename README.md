@@ -1,17 +1,25 @@
 # Rewind
 
-Stage 3 lets you compare text documents and keep notes in a PICO workspace. A new desk opens with two fictional apartments and a question about parking.
+Save named versions of a PICO workspace and return to an earlier comparison without losing the current one. A new desk opens with two fictional apartments and a question about parking.
 
-![Workspace restored on PICO](checks/desk/rw-deskRestored.png)
+![Rewind checkpoint list](checks/history/checkpoints.png)
 
 ## Try it
 
 - Use **+ Document** or **+ Note** to enter a title and text. Create adds the panel. **Edit** opens an existing panel. Apply changes the working desk, Cancel discards the draft, and Remove asks for confirmation.
 - Drag a panel by the header. Pull **Resize** at the bottom right to resize it. Tap a visible panel to bring it forward.
-- **Arrange** lays out up to six panels per layer. **Next panel** brings the back panel to the front, including panels hidden beneath another layer.
-- Select **Save my place** and wait for **Saved** before closing. This replaces one private local save. The app restores text, panel type, size, position and stacking order. It does not yet save scroll offsets, text selections or older revisions.
+- **Arrange** lays out up to six panels per layer. **Next** brings the back panel to the front, including panels hidden beneath another layer.
+- **Save** opens a name field. Enter up to 64 characters and press Save. Each version has a unique number and a local timestamp. Reusing a name creates another version.
+- **History → Restore** opens a saved desk. **History · Undo → Undo restore** returns to the desk you just left. Undo covers one restore, survives a restart and is replaced by the next restore.
+- When you switch with unsaved changes, Rewind keeps a separate **Before restore** or **Before undo** checkpoint. Ordinary edits still need a manual save before quitting.
+
+The first upgrade imports the Stage 3 save as **Previous workspace**. The original file remains untouched. SQLite stores panel text, type, order and geometry on the device in one transaction per operation. The current version does not save scroll offsets, text selections or drafts still open in the editor.
 
 The panel positions are relative to the PICO workspace. Depth and rotation are fixed. Stage 2 single-panel coordinates remain in a separate file and are not applied to the new desk.
+
+## Checkpoint test
+
+On RewindTest, save four panels as Rent comparison, remove one and save Final two. Restore Rent comparison, force-stop, and reopen. [Undo was available after restart](checks/history/reopened.png) and [returned to three panels](checks/history/undone.png). Add a note without saving, restore again and undo. [The note returned](checks/history/recovered.png). [Duplicate names](checks/history/duplicates.png) remained independently selectable. The emulator used sample data. Disk failure and invalid destination tests use a fake store in the Kotlin test suite.
 
 ## Restart test
 
