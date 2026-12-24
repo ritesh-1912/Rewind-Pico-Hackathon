@@ -1,0 +1,11 @@
+.DS_Store
+.env*
+!.env.example
+local.properties
+.gradle/
+.idea/
+**/build/
+*.jks
+*.keystore
+*.apk
+private/

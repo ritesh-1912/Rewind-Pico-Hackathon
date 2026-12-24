@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "shortlist-01",
+  "savedAt": "2026-12-24T12:00:00Z",
+  "title": "Apartment shortlist",
+  "panels": [
+    {
+      "id": "left",
+      "title": "Riverside",
+      "positionM": [-0.36, 0, -1.2],
+      "rotationXYZW": [0, 0, 0, 1],
+      "sizeM": [0.66, 0.5],
+      "paragraphOrder": ["rent", "parking"],
+      "paragraphs": {"rent": "$1,875 per month", "parking": "Parking included"},
+      "firstVisible": "rent"
+    },
+    {
+      "id": "right",
+      "title": "Oak Court",
+      "positionM": [0.36, 0, -1.2],
+      "rotationXYZW": [0, 0, 0, 1],
+      "sizeM": [0.66, 0.5],
+      "paragraphOrder": ["intro", "rent", "parking"],
+      "paragraphs": {"intro": "One bedroom", "rent": "$1,800 per month", "parking": "Parking fee not listed"},
+      "firstVisible": "rent"
+    }
+  ],
+  "focusedPanel": "right",
+  "selection": {"panel": "right", "paragraph": "parking"},
+  "nextAction": "Does Oak Court parking cost more than $75 a month?"
+}
