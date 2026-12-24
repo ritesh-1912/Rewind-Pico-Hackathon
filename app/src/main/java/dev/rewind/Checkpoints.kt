@@ -34,7 +34,7 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(Modifier.size(1040.dp, if (naming) 408.dp else 722.dp)
-            .background(ink, RoundedCornerShape(32.dp)).padding(32.dp),
+            .glass().padding(32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (naming) "Save my place" else "Checkpoints", color = mint, fontSize = 34.sp)
@@ -75,7 +75,7 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     history.entries.forEach { item ->
                         val current = item.id == history.active && !dirty
-                        Row(Modifier.fillMaxWidth().background(Color(0xff1c3540), RoundedCornerShape(20.dp))
+                        Row(Modifier.fillMaxWidth().background(slate, RoundedCornerShape(20.dp))
                             .padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(item.name, color = Color.White, fontSize = 26.sp, maxLines = 2,

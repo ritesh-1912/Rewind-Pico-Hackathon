@@ -28,7 +28,7 @@ internal fun Editor(
     val accent = if (initial.note) amber else mint
     val valid = title.isNotBlank() || body.isNotBlank()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.size(960.dp, 668.dp).background(ink, RoundedCornerShape(32.dp)).padding(36.dp),
+        Column(Modifier.size(960.dp, 668.dp).glass().padding(36.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text((if (existing) "Edit " else "New ") + kind, color = accent, fontSize = 32.sp)
             Field(title, "Title", accent, Modifier.height(82.dp), true) { title = it }
@@ -61,7 +61,7 @@ internal fun Field(value: String, hint: String, accent: Color, modifier: Modifie
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(18.dp)
     BasicTextField(value, change, modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }
-        .background(Color(0xff1c3540), shape).border(2.dp, if (focused) accent else ink, shape)
+        .background(slate, shape).border(2.dp, if (focused) accent else ink, shape)
         .padding(20.dp), singleLine = single, cursorBrush = SolidColor(accent),
         textStyle = TextStyle(color = Color.White, fontSize = if (single) 28.sp else 24.sp),
         decorationBox = { input ->
