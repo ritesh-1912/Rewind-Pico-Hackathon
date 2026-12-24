@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep Rewind's PICO CLI separate from macOS's pico text editor.
+set -eu
+root="${REWIND_TOOLS:-$HOME/Developer/RewindTools}"
+cli="$root/node_modules/.bin/pico-cli"
+if [ ! -x "$cli" ]; then
+  echo "PICO CLI missing from $root. See docs/environment.md." >&2
+  exit 1
+fi
+export PATH="$root/node_modules/.bin:$PATH"
+exec "$cli" "$@"
