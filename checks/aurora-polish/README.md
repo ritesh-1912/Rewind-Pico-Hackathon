@@ -1,0 +1,9 @@
+# Stage 8 · Aurora polish
+
+[Watch the RewindTest recording](navigation.mp4). Both surfaces now share one animation. The outgoing desk or preview stays visible as the next one appears. The recording shows Undo, recovery, timeline and the return to the desk. Review included sampled frames and a scan of all 1,130 frames for the blue-grey panel colour. This checks visual continuity on the emulator. Headset performance and comfort still need hardware testing.
+
+- [Workspace](workspace.png) · Restore Final two and choose Arrange. This optional layout places two documents above a wide note. The apartment drawings appear only on the unedited example documents with sufficient room. Resizing Oak Court returned it to the compact view. Moving it and opening Edit preserved the original text.
+- [Timeline](timeline.png) · Tested numbered stops, both tilted previews, List, Back and Restore. During testing an unexpected Undo preserved an unsaved layout as checkpoint 8. Some rapid eye-hand inputs took effect after the next pointer movement. The final test checked individual selections with the pointer moved off controls. Both side cards worked after restart.
+- [Recovery](recovery.png) · The live Mac response used sources 1 and 3. Hide AI restored the saved recap. With the Mac bridge [disconnected](offline.png), the recap remained available. Retry returned an answer after reconnection.
+- [Restart](restart.png) · Final two survived a force-stop. [Undo now asks for confirmation](confirm.png) in the timeline and list. Cancel held the current desk. Confirm undo [restored checkpoint 7](undo.png). The extra recovery copy remains available.
+- Debug build, 27 Kotlin tests and three Node fixture tests passed. New tests cover the comparison layout and transition opacity. The glass effect uses gradients and translucent edges.
