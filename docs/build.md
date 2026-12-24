@@ -17,7 +17,7 @@ Each step has an observable exit test. Keep the last working build when probing 
 - [ ] **Reading state.** Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
 - [x] **Stage 5.** Browse miniature desks with PICO depth and rotation, switch to list, restore, restart and undo. [Emulator evidence](../README.md#timeline-test)
 - [ ] **Later controls.** Evaluate recentering and checkpoint deletion separately.
-- [ ] **Recap.** Ship deterministic local recap first. If adding a live model, verify consent, source links, unsupported claims, timeout and no embedded secrets. Test an unknown parking fee and a later confirmed fee without mixing revisions.
+- [x] **Stage 6.** Compare saves, display original excerpts and optionally query Mistral on a paired Mac. [Live and offline tests](recap.md)
 - [ ] **Judge build.** Clean-install the APK on the official emulator, run the full flow without login or network, test restart and record real footage. Compare recovery against ordinary documents. Document any emulator-only limitations.
 
 ## Data contract for the first implementation

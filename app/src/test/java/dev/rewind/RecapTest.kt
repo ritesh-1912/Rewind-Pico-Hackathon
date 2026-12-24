@@ -35,6 +35,14 @@ class RecapTest {
         val changes = recap(desk, previous).changes
         assertEquals(listOf("Added document “Riverside”", "Removed “Old note”"), changes)
     }
+    @Test fun laterFeeCannotLeakIntoEarlierSummary() {
+        val confirmed = desk.front(desk.panels[1].copy(body = "Parking confirmed at $85"))
+        val earlier = recap(desk, null)
+        val later = recap(confirmed, desk)
+        assertFalse(earlier.sources.any { "$85" in it.text })
+        assertTrue(later.sources.any { "$85" in it.text })
+        assertEquals(listOf("Edited document “Oak Court”"), later.changes)
+    }
     @Test fun limitsContextAndHandlesEmptyDesk() {
         assertTrue(recap(Desk(emptyList()), null).sources.isEmpty())
         val panels = (1..20).map { desk.panels.first().copy(id = it, body = "x".repeat(1000)) }
