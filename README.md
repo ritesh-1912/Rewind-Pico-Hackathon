@@ -2,6 +2,12 @@
 
 Save named versions of a PICO workspace and return to an earlier comparison without losing the current one. A new desk opens with two fictional apartments and a question about parking.
 
+## Hackathon demo
+
+[Watch the rehearsal](checks/demo/rehearsal.mp4) · [Presenter guide](docs/demo.md) · [Test results](checks/demo/README.md)
+
+With RewindTest running, use `./scripts/demo` to install the separate sample workspace. Run `./scripts/demo-check` before presenting to check the connection and warm the optional local model.
+
 ## Aurora
 
 ![Aurora workspace in RewindTest](checks/aurora-polish/workspace.png)
@@ -25,7 +31,7 @@ Open **Where was I?** to see the saved question, document excerpts and changes s
 - **Arrange** places two documents above a single wide note when those are the only panels. Other desks fit up to six panels per layer. **Next** brings the back panel to the front, including panels hidden beneath another layer.
 - **Save** opens a name field. Enter up to 64 characters and press Save. Each version has a unique number and a local timestamp. Reusing a name creates another version.
 - **Timeline** opens miniature desks in save order. Select a neighboring card, tap a numbered stop or use Earlier and Later. The center card shows the selected checkpoint. Use List for names and timestamps, or Back to desk to leave without switching.
-- **Restore** opens the selected desk. **Timeline → Undo restore → Confirm undo** returns to the desk you just left. Undo covers one restore, survives a restart and is replaced by the next restore.
+- **Restore → Confirm restore** opens the selected desk. **Timeline → Undo restore → Confirm undo** returns to the desk you just left. Undo covers one restore, survives a restart and is replaced by the next restore.
 - When you switch with unsaved changes, Rewind keeps a separate **Before restore** or **Before undo** checkpoint. Ordinary edits still need a manual save before quitting.
 
 The first upgrade imports the Stage 3 save as **Previous workspace**. The original file remains untouched. SQLite stores panel text, type, order and geometry on the device in one transaction per operation. The current version does not save scroll offsets, text selections or drafts still open in the editor.

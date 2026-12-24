@@ -20,6 +20,7 @@ Each step has an observable exit test. Keep the last working build when probing 
 - [x] **Stage 6.** Compare saves, display original excerpts and optionally query Mistral on a paired Mac. [Live and offline tests](recap.md)
 - [x] **Stage 7.** Apply Aurora to the workspace, timeline and AI recap. Verify spatial transitions, restore, restart and undo in [RewindTest](../checks/aurora/README.md).
 - [x] **Stage 8.** Refine Aurora, overlap spatial transitions and confirm Undo. [RewindTest recording and checks](../checks/aurora-polish/README.md)
+- [x] **Stage 9.** Test input, guard restores and rehearse with a separate [demo APK and presenter guide](demo.md). [Evidence](../checks/demo/README.md)
 - [ ] **Judge build.** Clean-install the APK on the official emulator, run the full flow without login or network, test restart and record real footage. Compare recovery against ordinary documents. Document any emulator-only limitations.
 
 ## Data contract for the first implementation
