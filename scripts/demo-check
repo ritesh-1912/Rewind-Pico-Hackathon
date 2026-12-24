@@ -1,0 +1,25 @@
+#!/bin/sh
+# Read-only device checks. Preload the local model without submitting workspace content.
+set -eu
+cd "$(dirname "$0")/.."
+. ./scripts/env.sh
+export ANDROID_SERIAL="${1:-emulator-5554}"
+adb emu avd name | grep -q '^RewindTest' || { echo "Select RewindTest." >&2; exit 1; }
+adb shell pm path dev.rewind.demo | grep -q '^package:' || { echo "Install with ./scripts/demo first."; exit 1; }
+if adb shell pidof dev.rewind >/dev/null; then
+    echo "Regular Rewind is running. Save any changes and close its window if it overlaps the demo."
+fi
+./scripts/pico emulator input status
+echo "Demo installed. Saved recap and timeline work offline."
+offline() {
+    echo "Live AI unavailable. Use the saved recap or run ./scripts/recap $ANDROID_SERIAL in another terminal."
+    exit 2
+}
+adb reverse --list | grep -q 'tcp:18436 tcp:18436' || offline
+status=$(curl --noproxy '*' -sS --max-time 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:18436/recap) || offline
+# The bridge declines GET requests. Only the user's Send action submits a recap.
+[ "$status" = 404 ] || offline
+curl --noproxy '*' -fsS --max-time 60 -H 'Content-Type: application/json' \
+  -d '{"model":"mistral:latest","messages":[],"stream":false,"keep_alive":"5m","options":{"num_ctx":4096}}' \
+  http://127.0.0.1:11439/api/chat | grep -Eq '"done":[[:space:]]*true' || offline
+echo "Mac AI bridge reachable. Mistral is warm for five minutes."
