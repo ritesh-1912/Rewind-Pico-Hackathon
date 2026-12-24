@@ -2,13 +2,21 @@
 
 Save named versions of a PICO workspace and return to an earlier comparison without losing the current one. A new desk opens with two fictional apartments and a question about parking.
 
-![Timeline with three miniature desks](checks/timeline/preview.png)
+## Aurora
+
+![Aurora workspace in RewindTest](checks/aurora/workspace.png)
+
+The upper bar opens the timeline and recovery view. The lower dock creates and arranges panels and saves the desk. Documents use dark glass and notes use amber. The desk shrinks and fades when opening history, expands after restore, and shifts apart to reveal the recap.
+
+![Timeline with three miniature desks](checks/aurora/timeline.png)
+
+[Emulator recordings and test notes](checks/aurora/README.md)
 
 ## Where was I?
 
 Open **Where was I?** to see the saved question, document excerpts and changes since the previous checkpoint. **Send to Mac AI** adds a local Mistral summary and suggested next action. [Pair the Mac and review privacy details](docs/recap.md).
 
-![Live AI recap in the PICO emulator](checks/recap/mistral.png)
+![Live AI recap in the PICO emulator](checks/aurora/recovery.png)
 
 ## Try it
 
