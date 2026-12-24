@@ -65,7 +65,7 @@ internal fun TimelineView(
                         .rotate3D(degree = slot * -17f, axis = RotationAxis3D.Y)
                         .background(ink, shape)
                         .border(2.dp, if (main) mint else Color(0xff406070), shape)
-                        .clickable(enabled = !busy && !main) { index += slot }
+                        .clickable(enabled = !busy && !main) { index = timeline.step(index, slot) }
                         .padding(if (main) 20.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val label = when {
@@ -98,18 +98,18 @@ internal fun TimelineView(
                 Row {
                     for (i in timeline.markers(index)) {
                         val chosen = i == index
-                        Box(Modifier.size(52.dp).clickable(enabled = !busy) { index = i },
+                        Box(Modifier.size(60.dp).clickable(enabled = !busy) { index = i },
                             contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(if (chosen) 40.dp else 32.dp)
+                            Box(Modifier.size(if (chosen) 46.dp else 40.dp)
                                 .background(if (chosen) mint else Color(0xff294552), RoundedCornerShape(50)),
                                 contentAlignment = Alignment.Center) {
-                                Text("${i+1}", color = if (chosen) ink else muted, fontSize = 18.sp)
+                                Text("${i+1}", color = if (chosen) ink else muted, fontSize = 20.sp)
                             }
                         }
                     }
                 }
                 Action("Later →", enabled = !busy && index < saves.lastIndex) { index = timeline.step(index, 1) }
-                Action(if (current) "Current desk" else "Restore", true,
+                Action("Restore", true,
                     !busy && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
             }
         }

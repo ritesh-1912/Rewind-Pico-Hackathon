@@ -48,6 +48,8 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     val scope = rememberCoroutineScope()
     var session by remember { mutableStateOf(initial) }
     var desk by remember { mutableStateOf(initial.desk) }
+    // Keep reading positions while previewing. Another desk can reuse these panel IDs.
+    val scrolls = remember { mutableMapOf<Int, ScrollState>() }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
@@ -63,6 +65,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                 scope.launch {
                     try {
                         val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
+                        if (operation !is Operation.Save) scrolls.clear()
                         session = next
                         desk = next.desk
                         sheet = null
@@ -82,7 +85,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         Editor(draft, desk.panels.any { it.id == draft.id },
             onCancel = { editing = null },
             onApply = { desk = desk.front(it); editing = null },
-            onRemove = { desk = desk.remove(draft.id); editing = null })
+            onRemove = { scrolls.remove(draft.id); desk = desk.remove(draft.id); editing = null })
         return
     }
     val status = if (dirty) "Unsaved" else "Saved"
@@ -133,7 +136,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         Spacer(Modifier.weight(1f))
                         Text("⠿  Drag", fontSize = 20.sp, color = muted)
                     }
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrolls.getOrPut(panel.id) { ScrollState(0) })
                         .padding(horizontal = 24.dp)) {
                         Text(panel.title, fontSize = 31.sp, color = Color.White)
                         Spacer(Modifier.height(10.dp))
@@ -158,7 +161,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
 
 @Composable
 internal fun Action(label: String, primary: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(Modifier.background(if (primary) mint else Color(0xff253f4a), RoundedCornerShape(32.dp))
+    Box(Modifier.background(if (primary && enabled) mint else Color(0xff253f4a), RoundedCornerShape(32.dp))
         .clickable(enabled = enabled, onClick = onClick)
         .padding(horizontal = 20.dp, vertical = 14.dp)) {
         Text(label, color = if (!enabled) muted else if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
