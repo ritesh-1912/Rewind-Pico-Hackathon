@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start the local model and expose only the recap endpoint on one emulator.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/env.sh"
+serial=${1:-emulator-5554}
+adb -s "$serial" emu avd name | grep -q '^RewindTest' || exit 1
+export OLLAMA_HOST=127.0.0.1:11439 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1
+model_pid=
+connected=
+cleanup() {
+    if [ -n "$connected" ]; then adb -s "$serial" reverse --remove tcp:18436 || true; fi
+    if [ -n "$model_pid" ]; then kill "$model_pid" || true; fi
+}
+trap cleanup EXIT
+if ! ollama list >/dev/null 2>&1; then
+    ollama serve &
+    model_pid=$!
+    sleep 2
+fi
+ollama show mistral:latest >/dev/null
+adb -s "$serial" reverse --no-rebind tcp:18436 tcp:18436
+connected=yes
+node "$here/recap-server.mjs"
