@@ -1,20 +1,21 @@
 # Rewind
 
-Rewind helps you pick up a task after an interruption. Stage 2 runs one movable panel on the PICO Spatial SDK. The apartment question is sample text.
+Stage 3 lets you compare text documents and keep notes in a PICO workspace. A new desk opens with two fictional apartments and a question about parking.
+
+![Workspace restored on PICO](checks/desk/rw-deskRestored.png)
 
 ## Try it
 
-Drag the top bar, release it and choose **Save position**. Wait for **Saved**. **Center** moves the panel to the middle without overwriting your save. Reopening after a full close loads the saved location. A missing or invalid record starts centered.
+- Use **+ Document** or **+ Note** to enter a title and text. Create adds the panel. **Edit** opens an existing panel. Apply changes the working desk, Cancel discards the draft, and Remove asks for confirmation.
+- Drag a panel by the header. Pull **Resize** at the bottom right to resize it. Tap a visible panel to bring it forward.
+- **Arrange** lays out up to six panels per layer. **Next panel** brings the back panel to the front, including panels hidden beneath another layer.
+- Select **Save my place** and wait for **Saved** before closing. This replaces one private local save. The app restores text, panel type, size, position and stacking order. It does not yet save scroll offsets, text selections or older revisions.
 
-PICO chooses the location of the outer window. Rewind saves the panel’s horizontal and vertical position as fractions of the available space inside that window. This keeps the panel reachable after a resize. Depth and rotation stay fixed. The device keeps one local save in the app’s private storage.
+The panel positions are relative to the PICO workspace. Depth and rotation are fixed. Stage 2 single-panel coordinates remain in a separate file and are not applied to the new desk.
 
 ## Restart test
 
-On RewindTest (PICO Emulator 6.3.1, Spatial SDK 6.3.4), the app saved the panel near the upper left. We centered it without saving, stopped the process, checked that it was gone and launched a new process. The panel returned to the saved position.
-
-| Saved | Centered without saving | Reopened |
-| --- | --- | --- |
-| ![Saved](checks/position/rw-saved.png) | ![Centered](checks/position/rw-center.png) | ![Restored](checks/position/rw-restored.png) |
+On RewindTest (PICO Emulator 6.3.1, Spatial SDK 6.3.4), we created and edited Maple House, canceled one note edit, applied a second edit, created and removed a temporary note, arranged the panels, cycled focus and resized and moved Riverside. After saving we stopped the app and verified the old process was gone. Android reported a cold launch with a new process. The 720-pixel [saved](checks/desk/rw-deskSaved.png) and [restored](checks/desk/rw-deskRestored.png) screenshots matched byte for byte.
 
 ## Build and repeat
 
@@ -30,13 +31,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n dev.rewind/.LaunchActivity
 ```
 
-Save an off-center position and then press Center. Run the following without reinstalling.
+Save the desk, then drag a panel without saving again. Run the following without reinstalling.
 
 ```sh
 adb shell am force-stop dev.rewind
 adb shell am start -W -n dev.rewind/.LaunchActivity
 ```
 
-Expect **Restored** and the saved placement. Run `node --test tests/*.test.mjs` to check the future multi-panel example separately.
+Expect **Saved** and the earlier layout. Run `node --test tests/*.test.mjs` to check the future multi-panel example separately.
 
 [Product design](docs/product.md) · [Build checklist](docs/build.md) · [Example checkpoint](fixtures/apartment.json)

@@ -10,9 +10,10 @@ Each step has an observable exit test. Keep the last working build when probing 
 
 - [x] Define the first workspace, local checkpoint example and expected results. Validate the example with Node.
 - [x] **Stage 1.** Build and launch the isolated Kotlin sample, verify a tap, restart the emulator and repeat without reinstalling.
-- [x] **Stage 2.** Verified a saved X/Y position within the PICO workspace after a full process restart. [Evidence](../README.md#restart-test)
+- [x] **Stage 2.** Verified a saved X/Y position within the PICO workspace after a full process restart. [Stage 2 evidence](../checks/position)
+- [x] **Stage 3.** Create, edit, move, resize and arrange panels. Restore one saved desk after process death. [Evidence](../README.md#restart-test)
 - [ ] **Checkpoint engine.** Implement Kotlin data classes and a repository behind a small interface. Round-trip the shared fixture through local persistence. Test process death, failed writes, immutable history, unknown versions, invalid transforms and missing content. A bad checkpoint must not replace a good desk.
-- [ ] **Working desk.** Create, edit and compare two text panels. Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
+- [ ] **Reading state.** Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
 - [ ] **Spatial history.** Render previews from snapshot data. Scrub between at least three revisions without altering the current desk. Verify Resume, Undo, recenter, deletion, no overlapping controls and pointer-only navigation.
 - [ ] **Recap.** Ship deterministic local recap first. If adding a live model, verify consent, source links, unsupported claims, timeout and no embedded secrets. Test an unknown parking fee and a later confirmed fee without mixing revisions.
 - [ ] **Judge build.** Clean-install the APK on the official emulator, run the full flow without login or network, test restart and record real footage. Compare recovery against ordinary documents. Document any emulator-only limitations.
