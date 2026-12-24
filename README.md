@@ -2,6 +2,10 @@
 
 Save named versions of a PICO workspace and return to an earlier comparison without losing the current one. A new desk opens with two fictional apartments and a question about parking.
 
+## PICO Space Program
+
+[Watch Rewind](submission/Rewind.mp4) · [Download the demo APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/129727f34b223ccc346737c2fcebe9b64ab7c38c/releases/stage9/Rewind-Demo.apk) · [Install and test](submission/judges.md)
+
 ## Hackathon demo
 
 [Watch the rehearsal](checks/demo/rehearsal.mp4) · [Presenter guide](docs/demo.md) · [Test results](checks/demo/README.md)

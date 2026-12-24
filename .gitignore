@@ -10,3 +10,4 @@ local.properties
 *.apk
 private/
 .kotlin/
+.devpost-hackathon-state.json
