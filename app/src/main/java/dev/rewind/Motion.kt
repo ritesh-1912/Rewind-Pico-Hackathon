@@ -10,3 +10,6 @@ internal suspend fun travel(durationMs: Int, update: (Float) -> Unit) {
         update(t * t * (3 - 2 * t))
     } while (t < 1f)
 }
+
+// Give the incoming content a head start before dimming the outgoing layer.
+internal fun surfaceOpacity(amount: Float) = (amount * 1.32f).coerceIn(0f, 1f)

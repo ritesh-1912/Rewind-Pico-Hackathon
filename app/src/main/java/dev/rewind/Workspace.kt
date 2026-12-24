@@ -59,22 +59,26 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     val dirty = session.history.active == null || desk != session.desk
     var reviewing by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
-    var aside by remember { mutableStateOf(false) }
-    var away by remember { mutableFloatStateOf(0f) }
-    // Change the active surface only at the midpoint. Keep the live desk and scrolls intact.
+    // Both surfaces share one progress value. Keep the outgoing surface alive
+    // until the incoming one has reached full size, even on a slow first frame.
+    var progress by remember { mutableFloatStateOf(0f) }
+    suspend fun revealDesk() {
+        moving = true
+        travel(410) { progress = 1f - it }
+        reviewing = false
+        sheet = null
+        failed = false
+        moving = false
+    }
     fun switch(to: Sheet?, recap: Boolean = false) {
         if (moving || saving) return
-        aside = reviewing || recap
         moving = true
         scope.launch {
-            try {
-                travel(240) { away = it }
+            if (to == null && !recap) revealDesk()
+            else {
                 reviewing = recap
                 sheet = to
-                failed = false
-                travel(300) { away = 1f - it }
-            } finally {
-                away = 0f
+                travel(410) { progress = it }
                 moving = false
             }
         }
@@ -86,13 +90,19 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     })
     val open = sheet
     if (reviewing || open != null) {
-        Box(Modifier.fillMaxSize().graphicsLayer {
-            alpha = 1f - away
-            scaleX = 1f - away * .12f
+        // A successful restore changes the live session. Hold the chosen preview
+        // steady while the restored panels grow into place underneath it.
+        val displayed = remember { session }
+        val wasDirty = remember { dirty }
+        val naming = open == Sheet.NAME
+        Box(Modifier.fillMaxSize().zIndex(1f).graphicsLayer {
+            val amount = if (naming) 1f else progress
+            alpha = surfaceOpacity(amount)
+            scaleX = .86f + .14f * amount
             scaleY = scaleX
         }) {
-            if (reviewing) RecoveryScreen(store, session, dirty, away) { switch(null) }
-            else if (open != null) Checkpoints(store, open, session, dirty, saving || moving, failed,
+            if (reviewing) RecoveryScreen(store, displayed, wasDirty, 1f - progress) { switch(null) }
+            else if (open != null) Checkpoints(store, open, displayed, wasDirty, saving || moving, failed,
                 close = { if (open == Sheet.NAME) { sheet = null; failed = false } else switch(null) }) { operation ->
                 if (!saving) {
                     saving = true
@@ -103,28 +113,21 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         try {
                             val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
                             val restore = operation !is Operation.Save
-                            if (restore) {
-                                moving = true
-                                aside = false
-                                travel(190) { away = it }
-                                scrolls.clear()
-                            }
+                            if (restore) scrolls.clear()
                             session = next
                             desk = next.desk
-                            sheet = null
-                            if (restore) travel(380) { away = 1f - it }
+                            if (restore) revealDesk() else sheet = null
                         } catch (_: Exception) {
                             failed = true
                         } finally {
                             saving = false
                             moving = false
-                            away = 0f
                         }
                     }
                 }
             }
         }
-        return
+        if (!moving) return
     }
     var editing by remember { mutableStateOf<Panel?>(null) }
     val draft = editing
@@ -137,8 +140,8 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     }
     val status = if (dirty) "Unsaved" else "Saved"
     Column(Modifier.fillMaxSize().graphicsLayer {
-        alpha = 1f - away
-        scaleX = if (aside) 1f else 1f - .56f * away
+        alpha = surfaceOpacity(1f - progress)
+        scaleX = if (reviewing) 1f else 1f - .56f * progress
         scaleY = scaleX
     }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.width(1020.dp).height(82.dp).glass(radius = 42)
@@ -173,7 +176,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                     }
                 }
                 val side = if (f.x + f.w / 2 < .5f) -1f else 1f
-                val drift = if (aside) away * side else 0f
+                val drift = if (reviewing) progress * side else 0f
                 Column(Modifier.offset(width * (f.x + .22f * drift), height * f.y)
                     .zOffset { (60.dp * abs(drift)).toPx() }
                     .rotate3D(degree = -10f * drift, axis = RotationAxis3D.Y).size(width * f.w, height * f.h)
