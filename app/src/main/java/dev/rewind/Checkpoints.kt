@@ -27,11 +27,11 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
     val naming = sheet == Sheet.NAME
     val format = remember { DateTimeFormatter.ofPattern("MMM d, yyyy  ·  HH:mm:ss")
         .withZone(ZoneId.systemDefault()) }
-    var confirming by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Operation?>(null) }
     var list by remember { mutableStateOf(false) }
     if (!naming && !list && history.entries.isNotEmpty()) {
         TimelineView(store, history, dirty, busy, error, format, close, { list = true },
-            confirming, { confirming = it }, submit)
+            pending, { pending = it }, submit)
         return
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -42,7 +42,7 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                 Text(if (naming) "Save my place" else "Checkpoints", color = mint, fontSize = 34.sp)
                 Spacer(Modifier.weight(1f))
                 if (!naming && history.entries.isNotEmpty()) {
-                    Action("Timeline", enabled = !busy) { confirming = false; list = false }
+                    Action("Timeline", enabled = !busy) { pending = null; list = false }
                     Spacer(Modifier.width(12.dp))
                 }
                 Action(if (naming) "Cancel" else "Back", enabled = !busy, onClick = close)
@@ -61,10 +61,8 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                     }
                 }
             } else {
-                if (history.undo != null) {
-                    if (confirming) UndoPrompt(history, busy, { confirming = false }, submit)
-                    else Action("Undo restore", enabled = !busy) { confirming = true }
-                }
+                if (pending != null) SwitchPrompt(history, pending!!, busy, { pending = null }, submit)
+                else if (history.undo != null) Action("Undo restore", enabled = !busy) { pending = Operation.Undo }
                 if (dirty) Text("Unsaved changes will get a recovery copy before switching.",
                     color = muted, fontSize = 21.sp)
                 if (history.entries.isEmpty()) Text("Use Save to create your first checkpoint.",
@@ -82,7 +80,7 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                                     color = muted, fontSize = 20.sp)
                             }
                             if (current) Text("Current", color = mint, fontSize = 23.sp)
-                            else Action("Restore", true, !busy && !confirming) { submit(Operation.Restore(item.id)) }
+                            else Action("Restore", true, !busy && pending == null) { pending = Operation.Restore(item.id) }
                         }
                     }
                 }
@@ -92,13 +90,18 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
 }
 
 @Composable
-internal fun UndoPrompt(history: History, busy: Boolean, cancel: () -> Unit, submit: (Operation) -> Unit) {
-    val target = history.entry(history.undo) ?: return
+internal fun SwitchPrompt(history: History, operation: Operation, busy: Boolean, cancel: () -> Unit, submit: (Operation) -> Unit) {
+    val undo = operation == Operation.Undo
+    val target = history.entry(when (operation) {
+        Operation.Undo -> history.undo
+        is Operation.Restore -> operation.id
+        is Operation.Save -> return
+    }) ?: return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text("Return to #${target.id} · ${target.name}?", Modifier.weight(1f),
             color = Color.White, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Action("Cancel", enabled = !busy, onClick = cancel)
-        Action("Confirm undo", primary = true, enabled = !busy) { submit(Operation.Undo) }
+        Action(if (undo) "Confirm undo" else "Confirm restore", primary = true, enabled = !busy) { submit(operation) }
     }
 }

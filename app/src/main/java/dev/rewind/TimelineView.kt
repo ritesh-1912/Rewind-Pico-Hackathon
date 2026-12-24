@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
 internal fun TimelineView(
     store: DeskStore, history: History, dirty: Boolean, busy: Boolean, error: Boolean,
     format: DateTimeFormatter, close: () -> Unit, list: () -> Unit,
-    confirming: Boolean, confirm: (Boolean) -> Unit, submit: (Operation) -> Unit
+    pending: Operation?, confirm: (Operation?) -> Unit, submit: (Operation) -> Unit
 ) {
     val timeline = remember(history) { Timeline(history) }
     var index by remember(timeline) { mutableIntStateOf(timeline.start) }
@@ -41,7 +41,8 @@ internal fun TimelineView(
     LaunchedEffect(index) {
         if (position != index.toFloat()) {
             val from = visiblePosition
-            travel(330) { position = from + (index - from) * it }
+            travel(145) { position = from + (index - from) * it }
+            position = index.toFloat()
         }
     }
     val saves = timeline.saves
@@ -61,21 +62,21 @@ internal fun TimelineView(
         verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.width(1120.dp).glass(radius = 44).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (confirming) UndoPrompt(history, busy, { confirm(false) }, submit)
+            if (pending != null) SwitchPrompt(history, pending, busy, { confirm(null) }, submit)
             else {
                 Text("◀◀", color = mint, fontSize = 26.sp)
                 Text("Rewind", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 29.sp)
                 Spacer(Modifier.width(32.dp))
+                if (history.undo != null) Action("Undo restore", enabled = !busy) { confirm(Operation.Undo) }
                 Text("Timeline", color = Color.White, fontSize = 29.sp)
                 Text("${index+1} of ${saves.size}", Modifier.background(slate, RoundedCornerShape(26.dp)).padding(horizontal = 15.dp, vertical = 6.dp), color = violet, fontSize = 22.sp)
                 Spacer(Modifier.weight(1f))
-                if (history.undo != null) Action("Undo restore", enabled = !busy) { confirm(true) }
                 Action("List", enabled = !busy, onClick = list)
                 Action("Back to desk", enabled = !busy, onClick = close)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-            Orbit(timeline.markers(index), index, visiblePosition, busy) { confirm(false); index = it }
+            Orbit(timeline.markers(index), index, visiblePosition, busy) { confirm(null); index = it }
             BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = 106.dp), contentAlignment = Alignment.Center) {
                 val span = maxWidth * .352f
                 for (slot in listOf(-1, 1, 0)) {
@@ -91,8 +92,8 @@ internal fun TimelineView(
                             .zOffset { (64.dp + 24.dp * depth).toPx() }
                             .rotate3D(degree = lane.coerceIn(-1f, 1f) * -14f, axis = RotationAxis3D.Y)
                             .glass(violet, main)
-                            .clickable(enabled = !busy && !main && position == index.toFloat()) {
-                                confirm(false)
+                            .deskTap(!busy && !main && position == index.toFloat(), item.id) {
+                                confirm(null)
                                 index = timeline.step(index, slot)
                             }
                             .padding(20.dp * scale),
@@ -124,10 +125,10 @@ internal fun TimelineView(
             if (message != null) Text(message, color = amber, fontSize = 20.sp)
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Action("← Earlier", enabled = !busy && index > 0) { confirm(false); index = timeline.step(index, -1) }
+                Action("← Earlier", enabled = !busy && index > 0) { confirm(null); index = timeline.step(index, -1) }
                 Action("Restore", true,
-                    !busy && !confirming && position == index.toFloat() && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
-                Action("Later →", enabled = !busy && index < saves.lastIndex) { confirm(false); index = timeline.step(index, 1) }
+                    !busy && pending == null && position == index.toFloat() && !current && previews[selected.id] != null) { confirm(Operation.Restore(selected.id)) }
+                Action("Later →", enabled = !busy && index < saves.lastIndex) { confirm(null); index = timeline.step(index, 1) }
             }
         }
     }
@@ -195,7 +196,7 @@ private fun Orbit(range: IntRange, index: Int, position: Float, busy: Boolean, s
             val x = fraction(i.toFloat())
             val chosen = i == index
             Box(Modifier.offset(width * x - 32.dp, 126.dp + 36.dp * drop(x)).size(64.dp)
-                .clickable(enabled = !busy) { select(i) }, contentAlignment = Alignment.Center) {
+                .deskTap(!busy, i) { select(i) }, contentAlignment = Alignment.Center) {
                 val circle = RoundedCornerShape(50)
                 Box(Modifier.size(if (chosen) 52.dp else 43.dp)
                     .background(if (chosen) mint else ink, circle).border(2.dp, if (chosen) Color.White else violet, circle),

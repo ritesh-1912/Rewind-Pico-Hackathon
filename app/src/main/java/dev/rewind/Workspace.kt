@@ -66,7 +66,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     var progress by remember { mutableFloatStateOf(0f) }
     suspend fun revealDesk() {
         moving = true
-        travel(410) { progress = 1f - it }
+        travel(220) { progress = 1f - it }
         reviewing = false
         sheet = null
         failed = false
@@ -80,14 +80,14 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             else {
                 reviewing = recap
                 sheet = to
-                travel(410) { progress = it }
+                travel(220) { progress = it }
                 moving = false
             }
         }
     }
     if (moving) Box(Modifier.fillMaxSize().zIndex(10f).pointerInput(Unit) {
         awaitPointerEventScope {
-            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+            while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() }
         }
     })
     val open = sheet
@@ -106,7 +106,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             if (reviewing) RecoveryScreen(store, displayed, wasDirty, 1f - progress) { switch(null) }
             else if (open != null) Checkpoints(store, open, displayed, wasDirty, saving || moving, failed,
                 close = { if (open == Sheet.NAME) { sheet = null; failed = false } else switch(null) }) { operation ->
-                if (!saving) {
+                if (!saving && !moving) {
                     saving = true
                     failed = false
                     val working = desk
@@ -208,7 +208,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         Text(panel.body, textAlign = if (illustrated) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start, fontSize = 26.sp, color = if (panel.note) Color(0xffffebd2) else muted)
                     }
                     Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.width(108.dp).fillMaxHeight().clickable { editing = panel },
+                        Box(Modifier.width(108.dp).fillMaxHeight().deskTap { editing = panel },
                             contentAlignment = Alignment.Center) {
                             Text("Edit", color = Color.White, fontSize = 21.sp)
                         }
@@ -247,7 +247,7 @@ internal fun Action(label: String, primary: Boolean = false, enabled: Boolean = 
     }, fill, if (primary && enabled) Color(0xff72edc6) else ink))
     Box(Modifier.background(gradient, shape)
         .border(1.5.dp, if (enabled) Color(0x85ffffff) else Color(0x44575870), shape)
-        .clickable(enabled = enabled, onClick = onClick)
+        .deskTap(enabled, label, onClick)
         .padding(horizontal = if (primary) 36.dp else 22.dp, vertical = 14.dp)) {
         Text(label, fontWeight = if (primary) FontWeight.Bold else FontWeight.Medium, color = if (!enabled) Color(0xff9295a7) else if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis)
