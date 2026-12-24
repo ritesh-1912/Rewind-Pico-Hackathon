@@ -26,3 +26,14 @@ Build a native sample, start a dedicated virtual device, install the APK, launch
 ## Java
 
 Verified Temurin 21.0.13.1+2 for macOS ARM64 against Adoptium’s SHA-256. Both java and javac report 21.0.13.1. Extract the JDK bundle into `~/Developer/RewindTools/jdk` with Contents immediately underneath. Run `. ./scripts/env.sh` to set the Java, SDK, PICO and Gradle paths for the current shell. The project launcher does this automatically.
+
+## Spatial Editor and test project
+
+PICO verified the Spatial Editor 6.3.8 download. Its installation and launcher passed `./scripts/pico editor doctor`. The separate test project uses the official planar template 6.3 with Spatial SDK 6.3.4 and Android API 35. To generate a fresh copy in an empty location, run
+
+```sh
+. ./scripts/env.sh
+pico-cli project create --sdk-type spatial --template planar --dir "$REWIND_TOOLS/SetupCheck" --name SetupCheck --package dev.rewind.setupcheck
+```
+
+Keep the test project outside Rewind to avoid shipping template code or SDK files in the submission.
