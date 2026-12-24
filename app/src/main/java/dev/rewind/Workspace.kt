@@ -29,6 +29,15 @@ fun Workspace(store: DeskStore) {
     var desk by remember { mutableStateOf(saved ?: Desk.sample()) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Panel?>(null) }
+    val draft = editing
+    if (draft != null) {
+        Editor(draft, desk.panels.any { it.id == draft.id },
+            onCancel = { editing = null },
+            onApply = { desk = desk.front(it); editing = null },
+            onRemove = { desk = desk.remove(draft.id); editing = null })
+        return
+    }
     val status = when {
         saving -> "Saving…"
         failed -> "Save failed"
@@ -42,7 +51,9 @@ fun Workspace(store: DeskStore) {
             Text("◀◀  Rewind", color = mint, fontSize = 26.sp)
             Text(status, color = if (failed) amber else muted, fontSize = 20.sp)
             Spacer(Modifier.weight(1f))
-            Action("Next panel") { desk = desk.cycle() }
+            Action("+ Document") { editing = desk.draft(false) }
+            Action("+ Note") { editing = desk.draft(true) }
+            Action("Next panel", enabled = desk.panels.size > 1) { desk = desk.cycle() }
             Action("Save my place", primary = true, enabled = !saving) {
                 val snapshot = desk
                 saving = true
@@ -56,6 +67,11 @@ fun Workspace(store: DeskStore) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = 8.dp)) {
             val width = maxWidth
             val height = maxHeight
+            if (desk.panels.isEmpty()) {
+                Box(Modifier.align(Alignment.Center).background(ink, RoundedCornerShape(24.dp)).padding(32.dp)) {
+                    Text("Add a document or note to start your desk.", color = mint, fontSize = 26.sp)
+                }
+            }
             for (panel in desk.panels) key(panel.id) {
                 val f = panel.frame
                 val active = panel == desk.panels.last()
@@ -88,6 +104,10 @@ fun Workspace(store: DeskStore) {
                         Text(panel.body, fontSize = 24.sp, color = if (panel.note) Color(0xffffebd2) else muted)
                     }
                     Row(Modifier.fillMaxWidth().height(68.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(108.dp).fillMaxHeight().clickable { editing = panel },
+                            contentAlignment = Alignment.Center) {
+                            Text("Edit", color = Color.White, fontSize = 21.sp)
+                        }
                         Spacer(Modifier.weight(1f))
                         Box(Modifier.width(128.dp).fillMaxHeight().then(handle(true)),
                             contentAlignment = Alignment.Center) {
@@ -105,7 +125,7 @@ internal fun Action(label: String, primary: Boolean = false, enabled: Boolean = 
     Box(Modifier.background(if (primary) mint else Color(0xff253f4a), RoundedCornerShape(32.dp))
         .clickable(enabled = enabled, onClick = onClick)
         .padding(horizontal = 20.dp, vertical = 14.dp)) {
-        Text(label, color = if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
+        Text(label, color = if (!enabled) muted else if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis)
     }
 }

@@ -23,10 +23,17 @@ data class Panel(val id: Int, val note: Boolean, val title: String, val body: St
 
 data class Desk(val panels: List<Panel>) {
     init {
-        require(panels.isNotEmpty() && panels.distinctBy { it.id }.size == panels.size)
+        require(panels.distinctBy { it.id }.size == panels.size)
     }
     fun front(panel: Panel) = Desk(panels.filterNot { it.id == panel.id } + panel)
-    fun cycle() = front(panels.first())
+    fun cycle() = if (panels.isEmpty()) this else front(panels.first())
+    fun remove(id: Int) = Desk(panels.filterNot { it.id == id })
+
+    fun draft(note: Boolean): Panel {
+        val id = (panels.maxOfOrNull { it.id } ?: 0) + 1
+        val step = (panels.size % 5) * .045f
+        return Panel(id, note, "", "", Frame(.12f + step, .10f + step, .52f, .52f))
+    }
 
     companion object {
         fun sample() = Desk(listOf(
