@@ -43,3 +43,12 @@ Keep the test project outside Rewind to avoid shipping template code or SDK file
 Android platform 35, sources 35, build tools 35.0.0 and platform tools 37.0.3 are installed. The signed Android Studio 2026.2.3.7 app lives in the tools folder. PICO Spatial Global 6.3.0 was extracted into the matching Android Studio user plugins folder. Run `./scripts/studio` to open SetupCheck with the same environment as the terminal.
 
 PICO CLI setup configured Codex for the global region. Its local documentation service reports Spatial knowledge 6.3 ready. The installer also provisions shared tools under the user profile, including Unity CLI, which the Kotlin build does not use.
+
+## Virtual headset
+
+PICO Emulator 6.3.1 passed the bundle check and booted as RewindTest. ADB returned the correct device name and boot completion flag 1. PICO keeps device state in `~/.pico/avd`. Android Studio’s startup log confirmed PICO Spatial (Global) 6.3.0 loaded.
+
+```sh
+./scripts/pico emulator doctor
+./scripts/pico emulator start --avd RewindTest
+```
