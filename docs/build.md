@@ -2,14 +2,15 @@
 
 ## Local baseline
 
-Apple M2, 16 GB memory, macOS 27.3.1, about 39 GiB free at inspection. Node 24.16.0 and Git available. No working Java runtime, Android Studio, default Android SDK, PICO emulator or official PICO CLI detected in standard locations. The system pico editor is unrelated. Host compatibility and sufficient disk space remain unverified.
+Apple M2 with 16 GB memory. [Stage 1 setup and test results](environment.md)
 
 ## Implementation order
 
 Each step has an observable exit test. Keep the last working build when probing new platform capabilities.
 
 - [x] Define the first workspace, local checkpoint example and expected results. Validate the example with Node.
-- [ ] **Native proof.** Check the [official native setup](https://picospaceprogram.com/setup/native-kotlin.md), host support, storage headroom, licenses and compatible release versions. Verify the official @picoxr/pico-cli, JDK, Android SDK, Spatial SDK and emulator with a minimal installed APK. Move a panel, persist its relative pose, force-stop, relaunch and restore. Record actual versions and results. If system windows cannot be positioned reliably, use app-controlled panels inside one spatial scene. Do not promise exact placement until tested.
+- [x] **Stage 1.** Build and launch the isolated Kotlin sample, verify a tap, restart the emulator and repeat without reinstalling.
+- [ ] **Native proof.** Move a panel, persist its relative pose, force-stop, relaunch and restore. Record actual versions and results. If system windows cannot be positioned reliably, use app-controlled panels inside one spatial scene. Do not promise exact placement until tested.
 - [ ] **Checkpoint engine.** Implement Kotlin data classes and a repository behind a small interface. Round-trip the shared fixture through local persistence. Test process death, failed writes, immutable history, unknown versions, invalid transforms and missing content. A bad checkpoint must not replace a good desk.
 - [ ] **Working desk.** Create, edit and compare two text panels. Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
 - [ ] **Spatial history.** Render previews from snapshot data. Scrub between at least three revisions without altering the current desk. Verify Resume, Undo, recenter, deletion, no overlapping controls and pointer-only navigation.

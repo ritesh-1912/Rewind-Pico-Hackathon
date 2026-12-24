@@ -52,3 +52,31 @@ PICO Emulator 6.3.1 passed the bundle check and booted as RewindTest. ADB return
 ./scripts/pico emulator doctor
 ./scripts/pico emulator start --avd RewindTest
 ```
+
+## Stage 1 result
+
+Gradle 8.13 built the sample APK. ADB installed it on RewindTest and launched the activity. The first eye-hand tap changed the panel text. After stopping and restarting the emulator, the installed app launched cold and responded again without reinstallation. The counter is temporary. Saving a panel pose is the next feature test.
+
+| Initial launch | Tap after restarting the emulator |
+| --- | --- |
+| ![Waiting for a tap](../checks/before.png) | ![The app received a tap](../checks/restart.png) |
+
+To reproduce from the repository after creating the isolated project above, copy the test screen into that template and build it. Use the serial reported for RewindTest by ADB.
+
+```sh
+. ./scripts/env.sh
+sample="$REWIND_TOOLS/SetupCheck"
+cp checks/HomePage.kt "$sample/app/src/main/java/dev/rewind/setupcheck/content/HomePage.kt"
+(cd "$sample" && sh gradlew assembleDebug --max-workers=3)
+adb devices
+export ANDROID_SERIAL=emulator-5554  # replace if the serial differs
+adb emu avd name
+adb install -r "$sample/app/build/outputs/apk/debug/app-debug.apk"
+adb shell am start -W -n dev.rewind.setupcheck/.platform.LaunchActivity
+```
+
+When the panel appears, tap its center. With only RewindTest active in eye-hand mode, the equivalent command is `./scripts/pico emulator input tap --source eye_hand --x 0.5 --y 0.5`.
+
+The local PICO MCP service answered graph_stats and query_graph for DefaultWindowContainer using a standalone client. A new Codex session may be needed for direct plugin discovery. The shared performance trace reader lives in ~/trace_processor.
+
+Final checks passed for the PICO user environment, performance dependencies and an offline Gradle rebuild. Optional FPS logging remains off.

@@ -2,7 +2,7 @@
 
 Save a workspace before an interruption. Return to the exact evidence and decision you left unfinished.
 
-**Planning baseline** · Native PICO Spatial SDK · Kotlin · emulator first
+[Stage 1 verified](docs/environment.md) · Native PICO Spatial SDK · Kotlin · emulator first
 
 [Product and interaction design](docs/product.md) · [Build sequence and verification](docs/build.md) · [Example checkpoint](fixtures/apartment.json)
 
