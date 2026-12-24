@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun RecoveryScreen(store: DeskStore, session: Session, dirty: Boolean, close: () -> Unit) {
+internal fun RecoveryScreen(store: DeskStore, session: Session, dirty: Boolean, away: Float, close: () -> Unit) {
     val active = session.history.entry(session.history.active)
     val previous = session.history.previous()
     var data by remember { mutableStateOf<Recap?>(null) }
@@ -53,7 +53,7 @@ internal fun RecoveryScreen(store: DeskStore, session: Session, dirty: Boolean, 
             return@Column
         }
         Row(Modifier.weight(1f).padding(vertical = 24.dp, horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
-            Column(Modifier.weight(1.15f).fillMaxHeight().zOffset { 48.dp.toPx() }
+            Column(Modifier.weight(1.15f).fillMaxHeight().offset(x = (-120).dp * away).zOffset { (48.dp + 52.dp * away).toPx() }
                 .glass(violet, focus = ai != null)
                 .verticalScroll(scroll).padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 if (dirty) Text("Showing the save only. Your unsaved desk is still open.", color = amber, fontSize = 20.sp)
@@ -80,8 +80,8 @@ internal fun RecoveryScreen(store: DeskStore, session: Session, dirty: Boolean, 
                     else -> result.changes.forEach { Paragraph(it) }
                 }
             }
-            Column(Modifier.weight(1f).fillMaxHeight().zOffset { 55.dp.toPx() }
-                .rotate3D(degree = -6f, axis = RotationAxis3D.Y).glass()
+            Column(Modifier.weight(1f).fillMaxHeight().offset(x = 120.dp * away).zOffset { (55.dp + 45.dp * away).toPx() }
+                .rotate3D(degree = -6f - 8f * away, axis = RotationAxis3D.Y).glass()
                 .verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Label("Saved excerpts   ·   ${result.sources.size} of ${session.desk.panels.size}")
                 for (source in result.sources) {

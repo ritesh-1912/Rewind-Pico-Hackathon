@@ -31,9 +31,13 @@ internal fun TimelineView(
     val timeline = remember(history) { Timeline(history) }
     var index by remember(timeline) { mutableIntStateOf(timeline.start) }
     var position by remember(timeline) { mutableFloatStateOf(index.toFloat()) }
+    // Distant saves are outside the three decoded previews. Start them near
+    // the center so the first frame never stacks every card on the same side.
+    val visiblePosition = if (abs(position - index) > 1f)
+        position.coerceIn(index - .28f, index + .28f) else position
     LaunchedEffect(index) {
         if (position != index.toFloat()) {
-            val from = position.coerceIn(index - 1f, index + 1f)
+            val from = visiblePosition
             travel(330) { position = from + (index - from) * it }
         }
     }
@@ -67,7 +71,7 @@ internal fun TimelineView(
                 val item = saves.getOrNull(index + slot) ?: continue
                 val main = slot == 0
                 key(item.id) {
-                    val lane = (index + slot - position).coerceIn(-1.16f, 1.16f)
+                    val lane = (index + slot - visiblePosition).coerceIn(-1.16f, 1.16f)
                     val depth = (1f - abs(lane)).coerceAtLeast(0f)
                     Column(Modifier.offset(x = span * lane).width(maxWidth * (.236f + .184f * depth))
                         .zOffset { (64.dp + 24.dp * depth).toPx() }
@@ -92,7 +96,7 @@ internal fun TimelineView(
                 }
             }
         }
-        Orbit(timeline.markers(index), index, position, busy) { index = it }
+        Orbit(timeline.markers(index), index, visiblePosition, busy) { index = it }
         Column(Modifier.glass(radius = 46).padding(horizontal = 22.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val message = when {
@@ -105,7 +109,7 @@ internal fun TimelineView(
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Action("← Earlier", enabled = !busy && index > 0) { index = timeline.step(index, -1) }
                 Action("Restore", true,
-                    !busy && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
+                    !busy && position == index.toFloat() && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
                 Action("Later →", enabled = !busy && index < saves.lastIndex) { index = timeline.step(index, 1) }
             }
         }

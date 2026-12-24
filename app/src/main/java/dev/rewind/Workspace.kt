@@ -6,13 +6,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import com.pico.spatial.ui.foundation.layout.zOffset
+import com.pico.spatial.ui.foundation.effect3d.rotate3D
+import com.pico.spatial.ui.foundation.geometry.RotationAxis3D
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,7 +41,9 @@ fun Workspace(store: DeskStore) {
         }
         return
     }
-    DeskScreen(store, loaded)
+    Box(Modifier.fillMaxSize()) {
+        DeskScreen(store, loaded)
+    }
 }
 
 @Composable
@@ -50,29 +58,68 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     var failed by remember { mutableStateOf(false) }
     val dirty = session.history.active == null || desk != session.desk
     var reviewing by remember { mutableStateOf(false) }
-    if (reviewing) {
-        RecoveryScreen(store, session, dirty) { reviewing = false }
-        return
-    }
-    val open = sheet
-    if (open != null) {
-        Checkpoints(store, open, session, dirty, saving, failed, close = { sheet = null; failed = false }) { operation ->
-            if (!saving) {
-                saving = true
+    var moving by remember { mutableStateOf(false) }
+    var aside by remember { mutableStateOf(false) }
+    var away by remember { mutableFloatStateOf(0f) }
+    // Change the active surface only at the midpoint. Keep the live desk and scrolls intact.
+    fun switch(to: Sheet?, recap: Boolean = false) {
+        if (moving || saving) return
+        aside = reviewing || recap
+        moving = true
+        scope.launch {
+            try {
+                travel(240) { away = it }
+                reviewing = recap
+                sheet = to
                 failed = false
-                val working = desk
-                val before = session
-                scope.launch {
-                    try {
-                        val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
-                        if (operation !is Operation.Save) scrolls.clear()
-                        session = next
-                        desk = next.desk
-                        sheet = null
-                    } catch (_: Exception) {
-                        failed = true
-                    } finally {
-                        saving = false
+                travel(300) { away = 1f - it }
+            } finally {
+                away = 0f
+                moving = false
+            }
+        }
+    }
+    if (moving) Box(Modifier.fillMaxSize().zIndex(10f).pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) awaitPointerEvent().changes.forEach { it.consume() }
+        }
+    })
+    val open = sheet
+    if (reviewing || open != null) {
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            alpha = 1f - away
+            scaleX = 1f - away * .12f
+            scaleY = scaleX
+        }) {
+            if (reviewing) RecoveryScreen(store, session, dirty, away) { switch(null) }
+            else if (open != null) Checkpoints(store, open, session, dirty, saving || moving, failed,
+                close = { if (open == Sheet.NAME) { sheet = null; failed = false } else switch(null) }) { operation ->
+                if (!saving) {
+                    saving = true
+                    failed = false
+                    val working = desk
+                    val before = session
+                    scope.launch {
+                        try {
+                            val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
+                            val restore = operation !is Operation.Save
+                            if (restore) {
+                                moving = true
+                                aside = false
+                                travel(190) { away = it }
+                                scrolls.clear()
+                            }
+                            session = next
+                            desk = next.desk
+                            sheet = null
+                            if (restore) travel(380) { away = 1f - it }
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            saving = false
+                            moving = false
+                            away = 0f
+                        }
                     }
                 }
             }
@@ -89,15 +136,19 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         return
     }
     val status = if (dirty) "Unsaved" else "Saved"
-    Column(Modifier.fillMaxSize().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().graphicsLayer {
+        alpha = 1f - away
+        scaleX = if (aside) 1f else 1f - .56f * away
+        scaleY = scaleX
+    }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.width(1020.dp).height(82.dp).glass(radius = 42)
             .padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("◀◀  Rewind", color = mint, fontSize = 30.sp)
             Spacer(Modifier.weight(1f))
             Text(status, color = if (dirty) amber else mint, fontSize = 22.sp)
-            Action("Timeline") { sheet = Sheet.HISTORY }
-            Action("Where was I?") { reviewing = true }
+            Action("Timeline") { switch(Sheet.HISTORY) }
+            Action("Where was I?") { switch(null, recap = true) }
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(vertical = 6.dp)) {
             val width = maxWidth
@@ -121,7 +172,11 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         desk = desk.front(current.copy(frame = frame))
                     }
                 }
-                Column(Modifier.offset(width * f.x, height * f.y).size(width * f.w, height * f.h)
+                val side = if (f.x + f.w / 2 < .5f) -1f else 1f
+                val drift = if (aside) away * side else 0f
+                Column(Modifier.offset(width * (f.x + .22f * drift), height * f.y)
+                    .zOffset { (60.dp * abs(drift)).toPx() }
+                    .rotate3D(degree = -10f * drift, axis = RotationAxis3D.Y).size(width * f.w, height * f.h)
                     .glass(accent, active, panel.note)
                     .clickable { desk = desk.front(panel) }) {
                     Row(Modifier.fillMaxWidth().height(54.dp).then(handle(false))
