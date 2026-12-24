@@ -28,7 +28,8 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun TimelineView(
     store: DeskStore, history: History, dirty: Boolean, busy: Boolean, error: Boolean,
-    format: DateTimeFormatter, close: () -> Unit, list: () -> Unit, submit: (Operation) -> Unit
+    format: DateTimeFormatter, close: () -> Unit, list: () -> Unit,
+    confirming: Boolean, confirm: (Boolean) -> Unit, submit: (Operation) -> Unit
 ) {
     val timeline = remember(history) { Timeline(history) }
     var index by remember(timeline) { mutableIntStateOf(timeline.start) }
@@ -60,18 +61,21 @@ internal fun TimelineView(
         verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.width(1120.dp).glass(radius = 44).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("◀◀", color = mint, fontSize = 26.sp)
-            Text("Rewind", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 29.sp)
-            Spacer(Modifier.width(32.dp))
-            Text("Timeline", color = Color.White, fontSize = 29.sp)
-            Text("${index+1} of ${saves.size}", Modifier.background(slate, RoundedCornerShape(26.dp)).padding(horizontal = 15.dp, vertical = 6.dp), color = violet, fontSize = 22.sp)
-            Spacer(Modifier.weight(1f))
-            if (history.undo != null) Action("Undo restore", enabled = !busy) { submit(Operation.Undo) }
-            Action("List", enabled = !busy, onClick = list)
-            Action("Back to desk", enabled = !busy, onClick = close)
+            if (confirming) UndoPrompt(history, busy, { confirm(false) }, submit)
+            else {
+                Text("◀◀", color = mint, fontSize = 26.sp)
+                Text("Rewind", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 29.sp)
+                Spacer(Modifier.width(32.dp))
+                Text("Timeline", color = Color.White, fontSize = 29.sp)
+                Text("${index+1} of ${saves.size}", Modifier.background(slate, RoundedCornerShape(26.dp)).padding(horizontal = 15.dp, vertical = 6.dp), color = violet, fontSize = 22.sp)
+                Spacer(Modifier.weight(1f))
+                if (history.undo != null) Action("Undo restore", enabled = !busy) { confirm(true) }
+                Action("List", enabled = !busy, onClick = list)
+                Action("Back to desk", enabled = !busy, onClick = close)
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-            Orbit(timeline.markers(index), index, visiblePosition, busy) { index = it }
+            Orbit(timeline.markers(index), index, visiblePosition, busy) { confirm(false); index = it }
             BoxWithConstraints(Modifier.fillMaxSize().padding(bottom = 106.dp), contentAlignment = Alignment.Center) {
                 val span = maxWidth * .352f
                 for (slot in listOf(-1, 1, 0)) {
@@ -88,6 +92,7 @@ internal fun TimelineView(
                             .rotate3D(degree = lane.coerceIn(-1f, 1f) * -14f, axis = RotationAxis3D.Y)
                             .glass(violet, main)
                             .clickable(enabled = !busy && !main && position == index.toFloat()) {
+                                confirm(false)
                                 index = timeline.step(index, slot)
                             }
                             .padding(20.dp * scale),
@@ -119,10 +124,10 @@ internal fun TimelineView(
             if (message != null) Text(message, color = amber, fontSize = 20.sp)
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Action("← Earlier", enabled = !busy && index > 0) { index = timeline.step(index, -1) }
+                Action("← Earlier", enabled = !busy && index > 0) { confirm(false); index = timeline.step(index, -1) }
                 Action("Restore", true,
-                    !busy && position == index.toFloat() && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
-                Action("Later →", enabled = !busy && index < saves.lastIndex) { index = timeline.step(index, 1) }
+                    !busy && !confirming && position == index.toFloat() && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
+                Action("Later →", enabled = !busy && index < saves.lastIndex) { confirm(false); index = timeline.step(index, 1) }
             }
         }
     }
