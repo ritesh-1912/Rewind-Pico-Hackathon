@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep regular Rewind and all its checkpoints untouched.
+set -eu
+cd "$(dirname "$0")/.."
+. ./scripts/env.sh
+export ANDROID_SERIAL="${1:-emulator-5554}"
+adb emu avd name | grep -q '^RewindTest' || { echo "Select the RewindTest emulator." >&2; exit 1; }
+./gradlew testDemoUnitTest assembleDemo
+adb install -r app/build/outputs/apk/demo/app-demo.apk
+./scripts/pico emulator input mode controller_right
+adb shell am start -W -n dev.rewind.demo/dev.rewind.LaunchActivity

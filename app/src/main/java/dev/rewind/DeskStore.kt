@@ -64,7 +64,15 @@ class DeskStore(private val app: Application) : SQLiteOpenHelper(app, "rewind.db
             created INTEGER NOT NULL, panels INTEGER NOT NULL, content TEXT NOT NULL)""")
         db.execSQL("CREATE TABLE state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), active INTEGER, undo INTEGER)")
         val legacy = File(app.noBackupFilesDir, "desk-v1.json")
-        val id = if (legacy.exists()) {
+        val id = if (BuildConfig.DEMO) {
+            // Only run on first creation of the separate demo database.
+            val records = Records(db)
+            val now = System.currentTimeMillis()
+            val examples = demoCheckpoints()
+            examples.mapIndexed { index, (name, desk) ->
+                records.insert(name, desk, now - (examples.lastIndex - index) * 60_000L)
+            }.last()
+        } else if (legacy.exists()) {
             val previous = AtomicFile(legacy).openRead().bufferedReader().use { decode(it.readText()) }
             Records(db).insert("Previous workspace", previous, legacy.lastModified())
         } else null

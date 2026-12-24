@@ -12,6 +12,9 @@ android {
         applicationId = "dev.rewind"
         minSdk = 35
         targetSdk = 35
+        buildConfigField("boolean", "DEMO", "false")
+        manifestPlaceholders["rewindLabel"] = "Rewind"
+        manifestPlaceholders["deskId"] = "RewindDesk"
         versionCode = 1
         versionName = "1.0"
 
@@ -20,6 +23,14 @@ android {
     }
 
     buildTypes {
+        create("demo") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".demo"
+            matchingFallbacks += "debug"
+            manifestPlaceholders["rewindLabel"] = "Rewind Demo"
+            manifestPlaceholders["deskId"] = "RewindDemoDesk"
+            buildConfigField("boolean", "DEMO", "true")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -36,6 +47,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
