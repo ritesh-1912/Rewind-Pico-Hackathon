@@ -7,6 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.abs
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,6 +30,13 @@ internal fun TimelineView(
 ) {
     val timeline = remember(history) { Timeline(history) }
     var index by remember(timeline) { mutableIntStateOf(timeline.start) }
+    var position by remember(timeline) { mutableFloatStateOf(index.toFloat()) }
+    LaunchedEffect(index) {
+        if (position != index.toFloat()) {
+            val from = position.coerceIn(index - 1f, index + 1f)
+            travel(330) { position = from + (index - from) * it }
+        }
+    }
     val saves = timeline.saves
     val selected = saves[index]
     val current = !dirty && selected.id == history.active
@@ -39,32 +50,29 @@ internal fun TimelineView(
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth().background(ink, RoundedCornerShape(30.dp)).padding(18.dp),
+        Row(Modifier.width(1120.dp).glass(radius = 44).padding(14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("◀◀  Timeline", color = mint, fontSize = 29.sp)
-            Text("${index+1} of ${saves.size}", color = muted, fontSize = 22.sp)
+            Text("◀◀  Rewind     /     Timeline", color = mint, fontSize = 29.sp)
+            Text("${index+1} of ${saves.size}", color = violet, fontSize = 22.sp)
             Spacer(Modifier.weight(1f))
             if (history.undo != null) Action("Undo restore", enabled = !busy) { submit(Operation.Undo) }
             Action("List", enabled = !busy, onClick = list)
             Action("Back to desk", enabled = !busy, onClick = close)
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            for (slot in -1..1) {
-                val item = saves.getOrNull(index + slot)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val span = maxWidth * .352f
+            for (slot in listOf(-1, 1, 0)) {
+                val item = saves.getOrNull(index + slot) ?: continue
                 val main = slot == 0
-                val width = if (main) 526.dp else 302.dp
-                if (item == null) {
-                    Spacer(Modifier.width(width))
-                } else {
-                    val shape = RoundedCornerShape(26.dp)
-                    Column(Modifier.width(width)
-                        .zOffset { if (main) 86.dp.toPx() else 52.dp.toPx() }
-                        .rotate3D(degree = slot * -17f, axis = RotationAxis3D.Y)
-                        .background(ink, shape)
-                        .border(2.dp, if (main) mint else Color(0xff406070), shape)
+                key(item.id) {
+                    val lane = (index + slot - position).coerceIn(-1.16f, 1.16f)
+                    val depth = (1f - abs(lane)).coerceAtLeast(0f)
+                    Column(Modifier.offset(x = span * lane).width(maxWidth * (.236f + .184f * depth))
+                        .zOffset { (64.dp + 24.dp * depth).toPx() }
+                        .rotate3D(degree = lane * -16f, axis = RotationAxis3D.Y)
+                        .glass(violet, main)
                         .clickable(enabled = !busy && !main) { index = timeline.step(index, slot) }
                         .padding(if (main) 20.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -84,7 +92,8 @@ internal fun TimelineView(
                 }
             }
         }
-        Column(Modifier.background(ink, RoundedCornerShape(32.dp)).padding(16.dp),
+        Orbit(timeline.markers(index), index, position, busy) { index = it }
+        Column(Modifier.glass(radius = 46).padding(horizontal = 22.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val message = when {
                 error -> "Couldn’t restore. Your desk is unchanged."
@@ -95,22 +104,9 @@ internal fun TimelineView(
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Action("← Earlier", enabled = !busy && index > 0) { index = timeline.step(index, -1) }
-                Row {
-                    for (i in timeline.markers(index)) {
-                        val chosen = i == index
-                        Box(Modifier.size(60.dp).clickable(enabled = !busy) { index = i },
-                            contentAlignment = Alignment.Center) {
-                            Box(Modifier.size(if (chosen) 46.dp else 40.dp)
-                                .background(if (chosen) mint else Color(0xff294552), RoundedCornerShape(50)),
-                                contentAlignment = Alignment.Center) {
-                                Text("${i+1}", color = if (chosen) ink else muted, fontSize = 20.sp)
-                            }
-                        }
-                    }
-                }
-                Action("Later →", enabled = !busy && index < saves.lastIndex) { index = timeline.step(index, 1) }
                 Action("Restore", true,
                     !busy && !current && previews[selected.id] != null) { submit(Operation.Restore(selected.id)) }
+                Action("Later →", enabled = !busy && index < saves.lastIndex) { index = timeline.step(index, 1) }
             }
         }
     }
@@ -118,8 +114,8 @@ internal fun TimelineView(
 
 @Composable
 private fun Miniature(desk: Desk?, loaded: Boolean, main: Boolean) {
-    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.84f)
-        .background(Color(0xff091a22), RoundedCornerShape(14.dp))) {
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(2.1f)
+        .background(ink, RoundedCornerShape(14.dp))) {
         if (desk == null || desk.panels.isEmpty()) {
             Text(if (!loaded) "Loading…" else if (desk == null) "Preview unavailable" else "Empty desk",
                 Modifier.align(Alignment.Center), color = muted, fontSize = 21.sp)
@@ -131,8 +127,8 @@ private fun Miniature(desk: Desk?, loaded: Boolean, main: Boolean) {
                 val accent = if (panel.note) amber else mint
                 val shape = RoundedCornerShape(9.dp)
                 Column(Modifier.offset(width * f.x, height * f.y).size(width * f.w, height * f.h)
-                    .background(if (panel.note) Color(0xff533d29) else Color(0xff234050), shape)
-                    .border(1.dp, if (panel == desk.panels.last()) accent else Color(0xff45606b), shape)
+                    .background(if (panel.note) Color(0xff533d29) else slate, shape)
+                    .border(1.dp, if (panel == desk.panels.last()) accent else violet.copy(alpha = .45f), shape)
                     .padding(if (main) 9.dp else 5.dp)) {
                     Box(Modifier.width(if (main) 32.dp else 18.dp).height(4.dp).background(accent))
                     Spacer(Modifier.height(4.dp))
@@ -140,6 +136,41 @@ private fun Miniature(desk: Desk?, loaded: Boolean, main: Boolean) {
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (main) Text(panel.body.take(140), color = if (panel.note) amber else muted,
                         fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Orbit(range: IntRange, index: Int, position: Float, busy: Boolean, select: (Int) -> Unit) {
+    // Quadratic arc. The hit targets follow the same curve as the luminous rail.
+    fun fraction(i: Float) = .5f + (i - (range.first + range.last) / 2f) / 10f
+    fun drop(x: Float) = 4 * x * (1 - x)
+    BoxWithConstraints(Modifier.fillMaxWidth(.94f).height(106.dp)) {
+        val width = maxWidth
+        Canvas(Modifier.fillMaxSize()) {
+            val top = 32.dp.toPx()
+            val bend = 36.dp.toPx()
+            val arc = Path().apply {
+                moveTo(0f, top)
+                quadraticBezierTo(size.width / 2, top + 2 * bend, size.width, top)
+            }
+            for (weight in listOf(24, 12, 4)) drawPath(arc,
+                violet.copy(alpha = if (weight == 4) .96f else .19f), style = Stroke(weight.dp.toPx()))
+            val x = fraction(position)
+            drawCircle(mint.copy(alpha = .45f), 33.dp.toPx(), Offset(size.width * x, top + bend * drop(x)))
+        }
+        for (i in range) {
+            val x = fraction(i.toFloat())
+            val chosen = i == index
+            Box(Modifier.offset(width * x - 32.dp, 36.dp * drop(x)).size(64.dp)
+                .clickable(enabled = !busy) { select(i) }, contentAlignment = Alignment.Center) {
+                val circle = RoundedCornerShape(50)
+                Box(Modifier.size(if (chosen) 52.dp else 43.dp)
+                    .background(if (chosen) mint else ink, circle).border(2.dp, if (chosen) Color.White else violet, circle),
+                    contentAlignment = Alignment.Center) {
+                    Text("${i+1}", color = if (chosen) ink else Color.White, fontSize = 20.sp)
                 }
             }
         }
