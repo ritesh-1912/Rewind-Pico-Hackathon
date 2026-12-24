@@ -1,13 +1,42 @@
 # Rewind
 
-Save a workspace before an interruption. Return to the exact evidence and decision you left unfinished.
+Rewind helps you pick up a task after an interruption. Stage 2 runs one movable panel on the PICO Spatial SDK. The apartment question is sample text.
 
-[Stage 1 verified](docs/environment.md) · Native PICO Spatial SDK · Kotlin · emulator first
+## Try it
 
-[Product and interaction design](docs/product.md) · [Build sequence and verification](docs/build.md) · [Example checkpoint](fixtures/apartment.json)
+Drag the top bar, release it and choose **Save position**. Wait for **Saved**. **Center** moves the panel to the middle without overwriting your save. Reopening after a full close loads the saved location. A missing or invalid record starts centered.
 
-The first proof is an apartment comparison. Arrange two listings, highlight the ambiguous fee, save, switch tasks, quit, and resume. The original highlight and next question should be the first things you see.
+PICO chooses the location of the outer window. Rewind saves the panel’s horizontal and vertical position as fractions of the available space inside that window. This keeps the panel reachable after a resize. Depth and rotation stay fixed. The device keeps one local save in the app’s private storage.
 
-Run `node --test tests/*.test.mjs` with Node 24 to check the example data and expected outcomes. This is a design fixture, not a running Android application. No dependencies or credentials required.
+## Restart test
 
-**Next build** — Prove one movable native panel can be saved, closed and restored after relaunch on PICO. Keep this test independent of AI, networking and microphone access.
+On RewindTest (PICO Emulator 6.3.1, Spatial SDK 6.3.4), the app saved the panel near the upper left. We centered it without saving, stopped the process, checked that it was gone and launched a new process. The panel returned to the saved position.
+
+| Saved | Centered without saving | Reopened |
+| --- | --- | --- |
+| ![Saved](checks/position/rw-saved.png) | ![Centered](checks/position/rw-center.png) | ![Restored](checks/position/rw-restored.png) |
+
+## Build and repeat
+
+See [Mac setup](docs/environment.md). Open the project with `./scripts/studio` or use the terminal from this repository. Select the serial for RewindTest from `adb devices`.
+
+```sh
+. ./scripts/env.sh
+./gradlew testDebugUnitTest assembleDebug
+adb devices
+export ANDROID_SERIAL=emulator-5554
+adb emu avd name
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -W -n dev.rewind/.LaunchActivity
+```
+
+Save an off-center position and then press Center. Run the following without reinstalling.
+
+```sh
+adb shell am force-stop dev.rewind
+adb shell am start -W -n dev.rewind/.LaunchActivity
+```
+
+Expect **Restored** and the saved placement. Run `node --test tests/*.test.mjs` to check the future multi-panel example separately.
+
+[Product design](docs/product.md) · [Build checklist](docs/build.md) · [Example checkpoint](fixtures/apartment.json)

@@ -10,7 +10,7 @@ Each step has an observable exit test. Keep the last working build when probing 
 
 - [x] Define the first workspace, local checkpoint example and expected results. Validate the example with Node.
 - [x] **Stage 1.** Build and launch the isolated Kotlin sample, verify a tap, restart the emulator and repeat without reinstalling.
-- [ ] **Native proof.** Move a panel, persist its relative pose, force-stop, relaunch and restore. Record actual versions and results. If system windows cannot be positioned reliably, use app-controlled panels inside one spatial scene. Do not promise exact placement until tested.
+- [x] **Stage 2.** Verified a saved X/Y position within the PICO workspace after a full process restart. [Evidence](../README.md#restart-test)
 - [ ] **Checkpoint engine.** Implement Kotlin data classes and a repository behind a small interface. Round-trip the shared fixture through local persistence. Test process death, failed writes, immutable history, unknown versions, invalid transforms and missing content. A bad checkpoint must not replace a good desk.
 - [ ] **Working desk.** Create, edit and compare two text panels. Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
 - [ ] **Spatial history.** Render previews from snapshot data. Scrub between at least three revisions without altering the current desk. Verify Resume, Undo, recenter, deletion, no overlapping controls and pointer-only navigation.
