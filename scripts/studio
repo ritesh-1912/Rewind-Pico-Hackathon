@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/env.sh"
-exec "$REWIND_TOOLS/Android Studio.app/Contents/MacOS/studio" "${1:-$REWIND_TOOLS/SetupCheck}"
+exec "$REWIND_TOOLS/Android Studio.app/Contents/MacOS/studio" "${1:-$(cd "$(dirname "$0")/.." && pwd)}"
