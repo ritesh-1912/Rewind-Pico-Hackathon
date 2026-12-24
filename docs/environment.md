@@ -22,3 +22,7 @@ npm install --prefix "$HOME/Developer/RewindTools" --ignore-scripts --no-audit -
 Build a native sample, start a dedicated virtual device, install the APK, launch it, interact with it, then repeat after a cold start. Record the tested tool versions and outcome here. No application feature work is required for this test.
 
 [Official Kotlin setup](https://picospaceprogram.com/setup/native-kotlin.md)
+
+## Java
+
+Verified Temurin 21.0.13.1+2 for macOS ARM64 against Adoptium’s SHA-256. Both java and javac report 21.0.13.1. Extract the JDK bundle into `~/Developer/RewindTools/jdk` with Contents immediately underneath. Run `. ./scripts/env.sh` to set the Java, SDK, PICO and Gradle paths for the current shell. The project launcher does this automatically.

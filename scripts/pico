@@ -7,5 +7,5 @@ if [ ! -x "$cli" ]; then
   echo "PICO CLI missing from $root. See docs/environment.md." >&2
   exit 1
 fi
-export PATH="$root/node_modules/.bin:$PATH"
+. "$(dirname "$0")/env.sh"
 exec "$cli" "$@"
