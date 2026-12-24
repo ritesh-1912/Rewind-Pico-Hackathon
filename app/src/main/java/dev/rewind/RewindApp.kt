@@ -11,9 +11,10 @@ class LaunchActivity : SpatialLaunchActivity()
 class RewindApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        val store = PositionStore(noBackupFilesDir)
         launch {
             DefaultWindowContainer {
-                PicoTheme { Workspace() }
+                PicoTheme { Workspace(store) }
             }
         }
     }

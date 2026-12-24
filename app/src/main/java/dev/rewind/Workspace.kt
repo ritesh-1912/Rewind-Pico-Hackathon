@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 private val mint = Color(0xff96efd0)
@@ -20,8 +23,13 @@ private val ink = Color(0xff10242d)
 private val muted = Color(0xffb3c9d3)
 
 @Composable
-fun Workspace() {
-    var position by remember { mutableStateOf(Position()) }
+fun Workspace(store: PositionStore) {
+    val scope = rememberCoroutineScope()
+    var saved by remember { mutableStateOf(store.load()) }
+    var position by remember { mutableStateOf(saved ?: Position()) }
+    var saving by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var restored by remember { mutableStateOf(saved != null) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp)) {
         val width = minOf(maxWidth, 616.dp)
         val height = minOf(maxHeight, 346.dp)
@@ -37,7 +45,10 @@ fun Workspace() {
             Row(
                 Modifier.fillMaxWidth().height(92.dp)
                     .pointerInput(tx, ty) {
-                        detectDragGestures { change, delta ->
+                        detectDragGestures(onDragStart = {
+                            restored = false
+                            failed = false
+                        }) { change, delta ->
                             change.consume()
                             position = position.moved(delta.x, delta.y, tx.toPx(), ty.toPx())
                         }
@@ -57,12 +68,41 @@ fun Workspace() {
             Row(Modifier.fillMaxWidth().padding(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("My workspace", color = mint, fontSize = 20.sp)
-                Box(Modifier.background(mint, RoundedCornerShape(32.dp))
-                    .clickable { position = Position() }.padding(horizontal = 28.dp, vertical = 14.dp)) {
-                    Text("Center panel", color = ink, fontSize = 22.sp)
+                val status = when {
+                    saving -> "Saving…"
+                    failed -> "Save failed"
+                    restored -> "Restored"
+                    position == saved -> "Saved"
+                    else -> "Unsaved"
+                }
+                Text(status, color = if (failed) Color(0xffffb49a) else mint, fontSize = 21.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Action("Center", false) {
+                        position = Position()
+                        restored = false
+                        failed = false
+                    }
+                    Action("Save position", true, !saving) {
+                        val snapshot = position
+                        saving = true
+                        restored = false
+                        scope.launch {
+                            failed = !withContext(Dispatchers.IO) { store.save(snapshot) }
+                            if (!failed) saved = snapshot
+                            saving = false
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun Action(label: String, primary: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(Modifier.background(if (primary) mint else Color(0xff253f4a), RoundedCornerShape(32.dp))
+        .clickable(enabled = enabled, onClick = onClick)
+        .padding(horizontal = 24.dp, vertical = 16.dp)) {
+        Text(label, color = if (primary) ink else Color.White, fontSize = 22.sp)
     }
 }
