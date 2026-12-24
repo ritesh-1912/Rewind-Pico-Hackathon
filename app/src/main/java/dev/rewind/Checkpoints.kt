@@ -20,13 +20,18 @@ import java.time.format.DateTimeFormatter
 internal enum class Sheet { NAME, HISTORY }
 
 @Composable
-internal fun Checkpoints(sheet: Sheet, session: Session, dirty: Boolean, busy: Boolean,
+internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty: Boolean, busy: Boolean,
                          error: Boolean, close: () -> Unit, submit: (Operation) -> Unit) {
     val history = session.history
     var name by remember { mutableStateOf("") }
     val naming = sheet == Sheet.NAME
     val format = remember { DateTimeFormatter.ofPattern("MMM d, yyyy  ·  HH:mm:ss")
         .withZone(ZoneId.systemDefault()) }
+    var list by remember { mutableStateOf(false) }
+    if (!naming && !list && history.entries.isNotEmpty()) {
+        TimelineView(store, history, dirty, busy, error, format, close, { list = true }, submit)
+        return
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(Modifier.size(1040.dp, if (naming) 408.dp else 722.dp)
             .background(ink, RoundedCornerShape(32.dp)).padding(32.dp),
@@ -34,6 +39,10 @@ internal fun Checkpoints(sheet: Sheet, session: Session, dirty: Boolean, busy: B
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (naming) "Save my place" else "Checkpoints", color = mint, fontSize = 34.sp)
                 Spacer(Modifier.weight(1f))
+                if (!naming && history.entries.isNotEmpty()) {
+                    Action("Timeline", enabled = !busy) { list = false }
+                    Spacer(Modifier.width(12.dp))
+                }
                 Action(if (naming) "Cancel" else "Back", enabled = !busy, onClick = close)
             }
             if (error) Text("Couldn’t finish. Your desk is unchanged. Please retry.", color = amber, fontSize = 21.sp)

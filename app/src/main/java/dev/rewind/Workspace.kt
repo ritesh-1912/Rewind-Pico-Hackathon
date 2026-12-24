@@ -54,7 +54,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     val dirty = session.history.active == null || desk != session.desk
     val open = sheet
     if (open != null) {
-        Checkpoints(open, session, dirty, saving, failed, close = { sheet = null; failed = false }) { operation ->
+        Checkpoints(store, open, session, dirty, saving, failed, close = { sheet = null; failed = false }) { operation ->
             if (!saving) {
                 saving = true
                 failed = false
@@ -97,7 +97,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             Action("+ Note") { editing = desk.draft(true) }
             Action("Arrange", enabled = desk.panels.isNotEmpty()) { desk = desk.arrange() }
             Action("Next", enabled = desk.panels.size > 1) { desk = desk.cycle() }
-            Action(if (session.history.undo == null) "History" else "History · Undo") { sheet = Sheet.HISTORY }
+            Action(if (session.history.undo == null) "Timeline" else "Timeline · Undo") { sheet = Sheet.HISTORY }
             Action("Save", primary = true) { sheet = Sheet.NAME }
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = 8.dp)) {
