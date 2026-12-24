@@ -29,6 +29,21 @@ data class Desk(val panels: List<Panel>) {
     fun cycle() = if (panels.isEmpty()) this else front(panels.first())
     fun remove(id: Int) = Desk(panels.filterNot { it.id == id })
 
+    // Fit six readable panels per layer. Larger desks can cycle through the stack.
+    fun arrange(): Desk {
+        val columns = if (panels.size > 4) 3 else 2
+        return Desk(panels.mapIndexed { index, panel ->
+            val cell = index % 6
+            val frame = when (panels.size) {
+                1 -> Frame(.2f, .18f, .6f, .64f)
+                2 -> Frame(.015f + index * .5f, .14f, .47f, .72f)
+                else -> Frame((cell % columns) / columns.toFloat() + .012f,
+                    .018f + (cell / columns) * .5f, 1f / columns - .024f, .464f)
+            }
+            panel.copy(frame = frame)
+        })
+    }
+
     fun draft(note: Boolean): Panel {
         val id = (panels.maxOfOrNull { it.id } ?: 0) + 1
         val step = (panels.size % 5) * .045f

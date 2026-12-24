@@ -53,6 +53,7 @@ fun Workspace(store: DeskStore) {
             Spacer(Modifier.weight(1f))
             Action("+ Document") { editing = desk.draft(false) }
             Action("+ Note") { editing = desk.draft(true) }
+            Action("Arrange", enabled = desk.panels.isNotEmpty()) { desk = desk.arrange() }
             Action("Next panel", enabled = desk.panels.size > 1) { desk = desk.cycle() }
             Action("Save my place", primary = true, enabled = !saving) {
                 val snapshot = desk
