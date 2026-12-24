@@ -24,11 +24,58 @@ internal val amber = Color(0xffffd18a)
 
 @Composable
 fun Workspace(store: DeskStore) {
+    var initial by remember { mutableStateOf<Session?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(failed) {
+        if (!failed) {
+            try { initial = withContext(Dispatchers.IO) { store.load() } }
+            catch (_: Exception) { failed = true }
+        }
+    }
+    val loaded = initial
+    if (loaded == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            if (failed) Action("Couldn’t open desk · Retry") { failed = false }
+            else Text("Opening desk…", color = Color.White, fontSize = 26.sp)
+        }
+        return
+    }
+    DeskScreen(store, loaded)
+}
+
+@Composable
+private fun DeskScreen(store: DeskStore, initial: Session) {
     val scope = rememberCoroutineScope()
-    var saved by remember { mutableStateOf(store.load()) }
-    var desk by remember { mutableStateOf(saved ?: Desk.sample()) }
+    var session by remember { mutableStateOf(initial) }
+    var desk by remember { mutableStateOf(initial.desk) }
+    var sheet by remember { mutableStateOf<Sheet?>(null) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    val dirty = session.history.active == null || desk != session.desk
+    val open = sheet
+    if (open != null) {
+        Checkpoints(open, session, dirty, saving, failed, close = { sheet = null; failed = false }) { operation ->
+            if (!saving) {
+                saving = true
+                failed = false
+                val working = desk
+                val before = session
+                scope.launch {
+                    try {
+                        val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
+                        session = next
+                        desk = next.desk
+                        sheet = null
+                    } catch (_: Exception) {
+                        failed = true
+                    } finally {
+                        saving = false
+                    }
+                }
+            }
+        }
+        return
+    }
     var editing by remember { mutableStateOf<Panel?>(null) }
     val draft = editing
     if (draft != null) {
@@ -38,32 +85,20 @@ fun Workspace(store: DeskStore) {
             onRemove = { desk = desk.remove(draft.id); editing = null })
         return
     }
-    val status = when {
-        saving -> "Saving…"
-        failed -> "Save failed"
-        desk == saved -> "Saved"
-        else -> "Unsaved"
-    }
+    val status = if (dirty) "Unsaved" else "Saved"
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth().height(92.dp).background(ink, RoundedCornerShape(32.dp))
             .padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("◀◀  Rewind", color = mint, fontSize = 26.sp)
-            Text(status, color = if (failed) amber else muted, fontSize = 20.sp)
+            Text(status, color = muted, fontSize = 20.sp)
             Spacer(Modifier.weight(1f))
             Action("+ Document") { editing = desk.draft(false) }
             Action("+ Note") { editing = desk.draft(true) }
             Action("Arrange", enabled = desk.panels.isNotEmpty()) { desk = desk.arrange() }
-            Action("Next panel", enabled = desk.panels.size > 1) { desk = desk.cycle() }
-            Action("Save my place", primary = true, enabled = !saving) {
-                val snapshot = desk
-                saving = true
-                scope.launch {
-                    failed = !withContext(Dispatchers.IO) { store.save(snapshot) }
-                    if (!failed) saved = snapshot
-                    saving = false
-                }
-            }
+            Action("Next", enabled = desk.panels.size > 1) { desk = desk.cycle() }
+            Action(if (session.history.undo == null) "History" else "History · Undo") { sheet = Sheet.HISTORY }
+            Action("Save", primary = true) { sheet = Sheet.NAME }
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = 8.dp)) {
             val width = maxWidth

@@ -56,7 +56,7 @@ internal fun Editor(
 }
 
 @Composable
-private fun Field(value: String, hint: String, accent: Color, modifier: Modifier,
+internal fun Field(value: String, hint: String, accent: Color, modifier: Modifier,
                   single: Boolean, change: (String) -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(18.dp)
