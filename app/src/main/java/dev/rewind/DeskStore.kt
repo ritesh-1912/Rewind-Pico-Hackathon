@@ -75,6 +75,9 @@ class DeskStore(private val app: Application) : SQLiteOpenHelper(app, "rewind.db
         error("Unsupported schema upgrade")
 
     @Synchronized
+    fun preview(id: Long): Desk = Records(readableDatabase).read(id)
+
+    @Synchronized
     fun load(): Session {
         val db = writableDatabase
         val records = Records(db)
