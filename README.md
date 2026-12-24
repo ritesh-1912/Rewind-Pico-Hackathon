@@ -4,14 +4,20 @@ Save named versions of a PICO workspace and return to an earlier comparison with
 
 ![Timeline with three miniature desks](checks/timeline/preview.png)
 
+## Where was I?
+
+Open **Where was I?** to see the saved question, document excerpts and changes since the previous checkpoint. **Send to Mac AI** adds a local Mistral summary and suggested next action. [Pair the Mac and review privacy details](docs/recap.md).
+
+![Live AI recap in the PICO emulator](checks/recap/mistral.png)
+
 ## Try it
 
-- Use **+ Document** or **+ Note** to enter a title and text. Create adds the panel. **Edit** opens an existing panel. Apply changes the working desk, Cancel discards the draft, and Remove asks for confirmation.
+- Use **+ Doc** or **+ Note** to enter a title and text. Create adds the panel. **Edit** opens an existing panel. Apply changes the working desk, Cancel discards the draft, and Remove asks for confirmation.
 - Drag a panel by the header. Pull **Resize** at the bottom right to resize it. Tap a visible panel to bring it forward.
 - **Arrange** lays out up to six panels per layer. **Next** brings the back panel to the front, including panels hidden beneath another layer.
 - **Save** opens a name field. Enter up to 64 characters and press Save. Each version has a unique number and a local timestamp. Reusing a name creates another version.
 - **Timeline** opens miniature desks in save order. Select a neighboring card, tap a numbered stop or use Earlier and Later. The center card shows the selected checkpoint. Use List for names and timestamps, or Back to desk to leave without switching.
-- **Restore** opens the selected desk. **Timeline · Undo → Undo restore** returns to the desk you just left. Undo covers one restore, survives a restart and is replaced by the next restore.
+- **Restore** opens the selected desk. **Timeline → Undo restore** returns to the desk you just left. Undo covers one restore, survives a restart and is replaced by the next restore.
 - When you switch with unsaved changes, Rewind keeps a separate **Before restore** or **Before undo** checkpoint. Ordinary edits still need a manual save before quitting.
 
 The first upgrade imports the Stage 3 save as **Previous workspace**. The original file remains untouched. SQLite stores panel text, type, order and geometry on the device in one transaction per operation. The current version does not save scroll offsets, text selections or drafts still open in the editor.
