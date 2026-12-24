@@ -54,6 +54,11 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val dirty = session.history.active == null || desk != session.desk
+    var reviewing by remember { mutableStateOf(false) }
+    if (reviewing) {
+        RecoveryScreen(store, session, dirty) { reviewing = false }
+        return
+    }
     val open = sheet
     if (open != null) {
         Checkpoints(store, open, session, dirty, saving, failed, close = { sheet = null; failed = false }) { operation ->
@@ -96,11 +101,12 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             Text("◀◀  Rewind", color = mint, fontSize = 26.sp)
             Text(status, color = muted, fontSize = 20.sp)
             Spacer(Modifier.weight(1f))
-            Action("+ Document") { editing = desk.draft(false) }
+            Action("Where was I?") { reviewing = true }
+            Action("+ Doc") { editing = desk.draft(false) }
             Action("+ Note") { editing = desk.draft(true) }
             Action("Arrange", enabled = desk.panels.isNotEmpty()) { desk = desk.arrange() }
             Action("Next", enabled = desk.panels.size > 1) { desk = desk.cycle() }
-            Action(if (session.history.undo == null) "Timeline" else "Timeline · Undo") { sheet = Sheet.HISTORY }
+            Action(if (session.history.undo == null) "Timeline" else "Timeline") { sheet = Sheet.HISTORY }
             Action("Save", primary = true) { sheet = Sheet.NAME }
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = 8.dp)) {

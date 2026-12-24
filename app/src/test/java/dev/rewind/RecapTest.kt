@@ -24,9 +24,16 @@ class RecapTest {
         assertEquals(desk.panels.last().body, r.question)
         val good = Brief("Comparing apartments", "Check the $75 threshold", listOf(1))
         assertEquals(good, r.checked(good))
+        assertEquals(good, r.checked(good.copy(next = good.next + " (ref:1)")))
+        assertNull(r.checked(good.copy(next = "Pay $1 (ref:1)")))
         assertNull(r.checked(good.copy(refs = listOf(45))))
         assertNull(r.checked(good.copy(next = "Pay $99")))
         assertNull(r.checked(good.copy(refs = emptyList())))
+    }
+    @Test fun legacyIdReuseAcrossPanelTypesIsAddAndRemove() {
+        val previous = desk.front(desk.panels.first().copy(note = true, title = "Old note"))
+        val changes = recap(desk, previous).changes
+        assertEquals(listOf("Added document “Riverside”", "Removed “Old note”"), changes)
     }
     @Test fun limitsContextAndHandlesEmptyDesk() {
         assertTrue(recap(Desk(emptyList()), null).sources.isEmpty())

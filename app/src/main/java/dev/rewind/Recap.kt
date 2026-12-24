@@ -22,15 +22,14 @@ fun recap(desk: Desk, previous: Desk?): Recap {
             val kind = if (p.note) "note" else "document"
             val title = p.title.clip(70)
             when {
-                before == null -> changes.add("Added $kind “$title”")
-                before.note != p.note -> changes.add("Replaced “${before.title.clip(70)}” with “$title”")
+                before == null || before.note != p.note -> changes.add("Added $kind “$title”")
                 before.title != p.title -> changes.add("Changed “${before.title.clip(70)}” to “$title”")
                 before.body != p.body -> changes.add("Edited $kind “$title”")
                 else -> continue
             }
             changed.add(p.id)
         }
-        old.values.filter { it.id !in now }.forEach { changes.add("Removed “${it.title.clip(70)}”") }
+        old.values.filter { now[it.id]?.note != it.note }.forEach { changes.add("Removed “${it.title.clip(70)}”") }
         if (changes.isEmpty()) changes.add(if (desk == previous) "No changes" else "Only the layout or panel order changed")
     }
 
@@ -51,7 +50,15 @@ fun recap(desk: Desk, previous: Desk?): Recap {
 
 data class Brief(val focus: String, val next: String, val refs: List<Int>)
 
-fun Recap.checked(brief: Brief): Brief? {
+fun Recap.checked(raw: Brief): Brief? {
+    // Mistral sometimes repeats an ID inside the prose. Remove only explicit
+    // citations that match a structured reference, never prices or quantities.
+    val inline = Regex("""(?i)\s*(?:\(ref\s*:\s*(\d+)\)|\[(\d+)\])""")
+    fun clean(text: String) = inline.replace(text) {
+        val id = it.groupValues.drop(1).first { digit -> digit.isNotEmpty() }.toIntOrNull()
+        if (id in raw.refs) "" else it.value
+    }.trim()
+    val brief = raw.copy(focus = clean(raw.focus), next = clean(raw.next))
     if (brief.refs.isEmpty() || brief.refs.any { it !in 1..sources.size }) return null
     val cited = sources.filter { it.ref in brief.refs }.joinToString(" ") { it.title + " " + it.text }
     if (listOf(brief.focus, brief.next).any { it.isBlank() || it.length > 240 }) return null

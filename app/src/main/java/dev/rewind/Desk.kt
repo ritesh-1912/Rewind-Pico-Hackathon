@@ -45,7 +45,10 @@ data class Desk(val panels: List<Panel>) {
     }
 
     fun draft(note: Boolean): Panel {
-        val id = (panels.maxOfOrNull { it.id } ?: 0) + 1
+        // Avoid recycling the last deleted panel ID across independent save branches.
+        var id: Int
+        do { id = kotlin.random.Random.nextInt(10000, Int.MAX_VALUE) }
+        while (panels.any { it.id == id })
         val step = (panels.size % 5) * .045f
         return Panel(id, note, "", "", Frame(.12f + step, .10f + step, .52f, .52f))
     }

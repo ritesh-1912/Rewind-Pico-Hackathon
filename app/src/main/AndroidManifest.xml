@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:name=".RewindApp" android:theme="@style/RewindTheme"
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:networkSecurityConfig="@xml/recap_network" android:name=".RewindApp" android:theme="@style/RewindTheme"
         android:icon="@drawable/rewind" android:label="Rewind" android:allowBackup="false">
         <activity android:name=".LaunchActivity" android:exported="true">
             <intent-filter>
