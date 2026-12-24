@@ -9,6 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.graphicsLayer
 import com.pico.spatial.ui.foundation.layout.zOffset
 import com.pico.spatial.ui.foundation.effect3d.rotate3D
@@ -138,7 +140,8 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             onRemove = { scrolls.remove(draft.id); desk = desk.remove(draft.id); editing = null })
         return
     }
-    val status = if (dirty) "Unsaved" else "Saved"
+    val examples = remember { Desk.sample().panels.filterNot { it.note } }
+    val status = if (dirty) "Unsaved" else "✓  Saved"
     Column(Modifier.fillMaxSize().graphicsLayer {
         alpha = surfaceOpacity(1f - progress)
         scaleX = if (reviewing) 1f else 1f - .56f * progress
@@ -147,9 +150,11 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         Row(Modifier.width(1020.dp).height(82.dp).glass(radius = 42)
             .padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("◀◀  Rewind", color = mint, fontSize = 30.sp)
+            Text("◀◀", color = mint, fontSize = 29.sp)
+            Text("Rewind", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 32.sp)
             Spacer(Modifier.weight(1f))
             Text(status, color = if (dirty) amber else mint, fontSize = 22.sp)
+            Spacer(Modifier.width(1.dp).height(38.dp).background(muted.copy(alpha = .45f)))
             Action("Timeline") { switch(Sheet.HISTORY) }
             Action("Where was I?") { switch(null, recap = true) }
         }
@@ -175,6 +180,8 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         desk = desk.front(current.copy(frame = frame))
                     }
                 }
+                val illustrated = !panel.note && height * f.h >= 308.dp && width * f.w >= 480.dp &&
+                    examples.any { it.id == panel.id && it.title == panel.title && it.body == panel.body }
                 val side = if (f.x + f.w / 2 < .5f) -1f else 1f
                 val drift = if (reviewing) progress * side else 0f
                 Column(Modifier.offset(width * (f.x + .22f * drift), height * f.y)
@@ -184,17 +191,21 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                     .clickable { desk = desk.front(panel) }) {
                     Row(Modifier.fillMaxWidth().height(54.dp).then(handle(false))
                         .padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                        PanelIcon(panel.note, accent)
-                        Spacer(Modifier.width(12.dp))
-                        Text(if (panel.note) "NOTE" else "DOCUMENT", fontSize = 18.sp, color = accent)
+                        if (!illustrated) {
+                            PanelIcon(panel.note, accent, large = true)
+                            Spacer(Modifier.width(12.dp))
+                            Text(if (panel.note) "Note" else "Document", fontSize = 21.sp, color = accent)
+                        }
                         Spacer(Modifier.weight(1f))
                         Text("⠿  Drag", fontSize = 20.sp, color = muted)
                     }
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrolls.getOrPut(panel.id) { ScrollState(0) })
-                        .padding(horizontal = 24.dp)) {
-                        Text(panel.title, fontSize = 31.sp, color = Color.White)
+                        .padding(horizontal = 24.dp),
+                        horizontalAlignment = if (illustrated) Alignment.CenterHorizontally else Alignment.Start) {
+                        if (illustrated) ApartmentMark()
+                        Text(panel.title, fontSize = if (panel.note) 29.sp else 36.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         Spacer(Modifier.height(5.dp))
-                        Text(panel.body, fontSize = 24.sp, color = if (panel.note) Color(0xffffebd2) else muted)
+                        Text(panel.body, textAlign = if (illustrated) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start, fontSize = 26.sp, color = if (panel.note) Color(0xffffebd2) else muted)
                     }
                     Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(108.dp).fillMaxHeight().clickable { editing = panel },
@@ -229,11 +240,16 @@ internal fun Action(label: String, primary: Boolean = false, enabled: Boolean = 
         primary -> mint
         else -> slate
     }
-    Box(Modifier.background(fill, shape)
+    val gradient = Brush.verticalGradient(listOf(when {
+        !enabled -> ink
+        primary -> Color(0xffc5ffeb)
+        else -> Color(0xff505463)
+    }, fill, if (primary && enabled) Color(0xff72edc6) else ink))
+    Box(Modifier.background(gradient, shape)
         .border(1.5.dp, if (enabled) Color(0x85ffffff) else Color(0x44575870), shape)
         .clickable(enabled = enabled, onClick = onClick)
         .padding(horizontal = if (primary) 36.dp else 22.dp, vertical = 14.dp)) {
-        Text(label, color = if (!enabled) Color(0xff9295a7) else if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
+        Text(label, fontWeight = if (primary) FontWeight.Bold else FontWeight.Medium, color = if (!enabled) Color(0xff9295a7) else if (primary) ink else Color.White, fontSize = 22.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis)
     }
 }

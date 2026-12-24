@@ -31,6 +31,14 @@ data class Desk(val panels: List<Panel>) {
 
     // Fit six readable panels per layer. Larger desks can cycle through the stack.
     fun arrange(): Desk {
+        if (panels.size == 3 && panels.count { it.note } == 1) {
+            val firstDoc = panels.first { !it.note }
+            return Desk(panels.map {
+                val frame = if (it.note) Frame(.09f, .60f, .82f, .38f)
+                    else Frame(if (it == firstDoc) .035f else .515f, .02f, .45f, .545f)
+                it.copy(frame = frame)
+            })
+        }
         val columns = if (panels.size > 4) 3 else 2
         return Desk(panels.mapIndexed { index, panel ->
             val cell = index % 6

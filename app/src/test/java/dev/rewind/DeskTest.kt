@@ -54,4 +54,15 @@ class DeskTest {
             assertEquals(tiled, rotated)
         }
     }
+
+    @Test fun compareTwoDocumentsAboveOneNoteInAnyStackOrder() {
+        val desk = sample.cycle().arrange()
+        val note = desk.panels.single { it.note }
+        val docs = desk.panels.filterNot { it.note }
+        assertTrue(docs.all { it.frame.y + it.frame.h < note.frame.y })
+        assertTrue(docs[0].frame.x + docs[0].frame.w < docs[1].frame.x)
+        assertTrue(note.frame.w > docs[0].frame.w)
+        assertEquals(sample.cycle().panels.map { it.id }, desk.panels.map { it.id })
+        assertEquals(desk, desk.arrange())
+    }
 }
