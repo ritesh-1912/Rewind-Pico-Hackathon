@@ -6,6 +6,12 @@ Save named versions of a PICO workspace and return to an earlier comparison with
 
 [Watch Rewind](submission/Rewind.mp4) · [Download the demo APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/129727f34b223ccc346737c2fcebe9b64ab7c38c/releases/stage9/Rewind-Demo.apk) · [Install and test](submission/judges.md)
 
+## New in source
+
+Reopen a selected passage with **Resume**, pin a next step and restore your scroll position. **Recenter** moves the front panel. **Timeline → List** lets you delete older checkpoints with confirmation. Rewind keeps a verified recovery copy in private app storage. [Instructions and emulator checks](checks/recovery/README.md).
+
+Run `./scripts/demo` for the updated build. The versioned APK and film above remain the original competition snapshot.
+
 ## Hackathon demo
 
 [Watch the rehearsal](checks/demo/rehearsal.mp4) · [Presenter guide](docs/demo.md) · [Test results](checks/demo/README.md)

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Use the separate network-disabled test package, never the demo or personal desk.
+set -eu
+cd "$(dirname "$0")/.."
+. ./scripts/env.sh
+export ANDROID_SERIAL="${1:-emulator-5554}"
+adb emu avd name | grep -q '^RewindTest' || { echo "Select the RewindTest emulator." >&2; exit 1; }
+./gradlew testQaUnitTest assembleQa
+adb install -r app/build/outputs/apk/qa/app-qa.apk
+permissions=$(adb shell dumpsys package dev.rewind.qa)
+echo "$permissions" | grep -q 'versionName='
+if echo "$permissions" | grep -q android.permission.INTERNET; then
+    echo 'Unexpected Internet permission in QA' >&2
+    exit 1
+fi
+result=$(adb shell am instrument -w dev.rewind.qa/dev.rewind.StorageProbe)
+echo "$result"
+echo "$result" | grep -q 'checks=PASS'
+echo "$result" | grep -q 'INSTRUMENTATION_CODE: -1'

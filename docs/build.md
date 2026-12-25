@@ -21,7 +21,8 @@ Each step has an observable exit test. Keep the last working build when probing 
 - [x] **Stage 7.** Apply Aurora to the workspace, timeline and AI recap. Verify spatial transitions, restore, restart and undo in [RewindTest](../checks/aurora/README.md).
 - [x] **Stage 8.** Refine Aurora, overlap spatial transitions and confirm Undo. [RewindTest recording and checks](../checks/aurora-polish/README.md)
 - [x] **Stage 9.** Test input, guard restores and rehearse with a separate [demo APK and presenter guide](demo.md). [Evidence](../checks/demo/README.md)
-- [ ] **Judge build.** Clean-install the APK on the official emulator, run the full flow without login or network, test restart and record real footage. Compare recovery against ordinary documents. Document any emulator-only limitations.
+- [x] **Offline rehearsal.** Recorded a clean QA install walkthrough on RewindTest without login or network. Verified restart, Undo and fallback and compared the saved recap with the current documents. [Checks and limitations](../checks/recovery/README.md)
+- [ ] **Hardware verification.** No physical PICO headset was attached. Repeat the walkthrough and check readability, controller precision and typing on a headset before claiming hardware support.
 
 ## Data contract for the first implementation
 
@@ -33,6 +34,6 @@ Use one atomic local transaction per save. Validate before applying. Treat the c
 
 Target a new Native Spatial SDK submission and Best Use of Agentic Workflow. Add Frontier Models only if a working model materially improves the experience. Keep a development record with prompts, tool/model names, changes and verification evidence, excluding secrets. Explain the agent workflow in the demo for AI categories. Preserve the downloadable APK unchanged through results, provide free testing access, English instructions and a public YouTube demo under three minutes. Include inspiration, process, track, categories and future plans.
 
-Confirm participant eligibility, Devpost registration, PICO developer account and Discord membership before submission. A separate Space Pro headset prize entry requires a public licensed GitHub repository. No registration or publication has been performed.
+Confirm participant eligibility, Devpost registration, PICO developer account and Discord membership before submission. A separate Space Pro headset prize entry requires a public licensed GitHub repository. See the [submission checklist](../submission/checklist.md) for registration and publication status.
 
 [Official rules](https://pico-space-program.devpost.com/rules) · [Resources](https://pico-space-program.devpost.com/resources) · [Native spatial sample](https://github.com/XRBootcamp/pico-space-spatial-track)
