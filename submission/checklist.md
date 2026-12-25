@@ -15,7 +15,7 @@ Checked against the [official rules](https://pico-space-program.devpost.com/rule
 
 - [x] Devpost registration verified. New Kotlin project with development commits inside the entry window. Official emulator build using PICO Spatial SDK 6.3.4 and PICO CLI. The form calls the native track Best Android Track Submission.
 - [x] Best Use of Agentic Workflow is supported by the video and development record. No headset, port, frontier model, university or social award claim is made.
-- [x] Free [commit-pinned APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/129727f34b223ccc346737c2fcebe9b64ab7c38c/releases/stage9/Rewind-Demo.apk) downloaded without credentials. SHA-256 matched the emulator install. Keep it available without changes until winners are announced.
+- [x] Free [commit-pinned APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) downloaded without credentials. SHA-256 matched the emulator install. Keep it available without changes until winners are announced.
 - [x] [Judge instructions](judges.md) include setup, a repeatable example, expected results, optional Mac pairing and offline use. The AI feature requires a paired Mac and is clearly identified in the video and draft.
 - [x] [English project copy and all eleven form fields](../devpost-submission.md). No separate website or ZIP is required by the current form.
 - [x] [YouTube copy and cover](youtube.md). Film duration is 72 seconds at 1920 × 1080. The source is [recorded emulator footage](../checks/demo/rehearsal.mp4). The soundtrack is original generated audio.

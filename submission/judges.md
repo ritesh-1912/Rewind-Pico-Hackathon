@@ -1,8 +1,8 @@
 # Try Rewind on the PICO emulator
 
-[Download Rewind-Demo.apk](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/129727f34b223ccc346737c2fcebe9b64ab7c38c/releases/stage9/Rewind-Demo.apk) · [Verification checksum](../releases/stage9/SHA256SUMS)
+[Download Rewind-Demo.apk](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) · [Verification checksum](../releases/recovery/SHA256SUMS)
 
-The free, Android debug-signed APK is the build used in the video. It has its own app ID, dev.rewind.demo. Use the official ARM64 PICO emulator with the right controller. Close other app windows if they overlap. No account or cloud service is required to explore a desk, save, restore or read the local recap.
+The free, Android debug-signed APK includes all the recovery features. The film also shows tests from the isolated QA build. It has its own app ID, dev.rewind.demo. Use the official ARM64 PICO emulator with the right controller. Close other app windows if they overlap. No account or cloud service is required to explore a desk, save, restore or read the local recap.
 
 ## Install and launch
 
@@ -14,7 +14,14 @@ adb install -r Rewind-Demo.apk
 adb shell am start -W -n dev.rewind.demo/dev.rewind.LaunchActivity
 ```
 
-## Follow the film
+## Try the new controls
+
+- Tap **Recenter** to center the front panel without resizing it. On a note choose **Edit**, tap the question and choose **Select paragraph**. Type “Ask about parking” in the next-step field. Choose **Apply** and **Save**, name the checkpoint “Parking call” and confirm.
+- Restart the app. Choose **Resume** on the note to check the selection. **Where was I?** shows your pin. For a longer test, use a multi-page document and scroll the panel and editor independently before saving.
+- In **Timeline → List**, choose **Delete** beside an older, expendable test checkpoint. Choose **Cancel** to keep it. The active save and the Undo target have no delete button.
+- The app stores a verified copy on the same device. If the database becomes unreadable, recovery requires confirmation and may omit work newer than the copy. [See the isolated fault tests](../checks/recovery/README.md). Do not damage your own files to test recovery.
+
+## Replay the apartment comparison
 
 1. Look for Final two with Oak Court, Riverside and an amber note. If returning to another saved desk, restore Final two first.
 2. Select Timeline and the Rent comparison preview. Confirm the third listing is visible. Select Restore twice in the same location. The app should still ask for confirmation. Select Confirm restore at the top. Maple House returns.
