@@ -25,6 +25,7 @@ fun recap(desk: Desk, previous: Desk?): Recap {
                 before == null || before.note != p.note -> changes.add("Added $kind “$title”")
                 before.title != p.title -> changes.add("Changed “${before.title.clip(70)}” to “$title”")
                 before.body != p.body -> changes.add("Edited $kind “$title”")
+                before.reading != p.reading -> changes.add("Updated reading place or pin in “$title”")
                 else -> continue
             }
             changed.add(p.id)

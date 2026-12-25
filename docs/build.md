@@ -14,7 +14,7 @@ Each step has an observable exit test. Keep the last working build when probing 
 - [x] **Stage 3.** Create, edit, move, resize and arrange panels. Restore one saved desk after process death. [Evidence](../README.md#restart-test)
 - [x] **Stage 4.** Named timestamped checkpoints, recovery copies and persistent single-level restore undo. [Emulator evidence](../README.md#checkpoint-test)
 - [ ] **Storage hardening.** Exercise actual disk failures and corrupted database recovery. The current tests simulate these failures at the archive interface.
-- [ ] **Reading state.** Select a passage and pin a next action. Save, switch to a different task, restart and recover exact content, selection, scroll and focus offline. Repeat with new user text, not just the example.
+- [x] **Reading state.** Select a range or use Select paragraph, enter a next step, Apply and Save. Rewind QA has no INTERNET permission. With a new 14-line travel document, switched checkpoints, restarted, used Undo and restarted again. The front panel reopened at Station 4. Resume restored the editor at Station 5 with Station 10 selected and “Check fares” pinned. Offsets target the exact saved text and emulator viewport.
 - [x] **Stage 5.** Browse miniature desks with PICO depth and rotation, switch to list, restore, restart and undo. [Emulator evidence](../README.md#timeline-test)
 - [x] **Desk controls.** Recenter moves the front panel to the middle of the desk. Timeline → List → Delete requires confirmation and protects the active and Undo saves. Tested in the separate Rewind QA emulator app with unsaved changes.
 - [x] **Stage 6.** Compare saves, display original excerpts and optionally query Mistral on a paired Mac. [Live and offline tests](recap.md)

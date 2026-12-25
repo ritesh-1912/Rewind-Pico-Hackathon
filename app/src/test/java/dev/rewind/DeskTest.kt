@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DeskTest {
+    @Test fun passagePreservesDirectionAndParagraphBoundaries() {
+        val text = "Intro\nPlan 🚀\nLast"
+        assertEquals("Plan 🚀", text.substring(text.paragraphAt(8)))
+        assertEquals("Last", text.substring(text.paragraphAt(text.length)))
+        assertTrue("\n".paragraphAt(0).isEmpty())
+        val p = Desk.sample().panels.first().copy(body = text, reading = Reading(13, 6, 90, 12, "Review"))
+        assertEquals("Plan 🚀", p.passage)
+        assertTrue(runCatching { p.copy(body = "short") }.isFailure)
+        assertTrue(runCatching { Reading(editorY = -1) }.isFailure)
+    }
+
     private val sample = Desk.sample()
 
     @Test fun draggingAndResizingOnlyChangeOnePanel() {

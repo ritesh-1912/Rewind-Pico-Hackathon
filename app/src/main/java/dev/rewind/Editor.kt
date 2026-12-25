@@ -1,5 +1,14 @@
 package dev.rewind
 
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -22,18 +31,70 @@ internal fun Editor(
     onApply: (Panel) -> Unit, onRemove: () -> Unit
 ) {
     var title by remember { mutableStateOf(initial.title) }
-    var body by remember { mutableStateOf(initial.body) }
+    val mark = initial.reading
+    var body by remember { mutableStateOf(TextFieldValue(initial.body, TextRange(mark.start, mark.end))) }
+    var next by remember { mutableStateOf(mark.next) }
+    val scroll = rememberScrollState(mark.editorY)
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var followCursor by remember { mutableStateOf(false) }
+    LaunchedEffect(layout, body.selection) {
+        val measured = layout ?: return@LaunchedEffect
+        if (followCursor && measured.layoutInput.text.text == body.text) {
+            followCursor = false
+            val caret = measured.getCursorRect(body.selection.end)
+            val top = scroll.value
+            val height = scroll.viewportSize
+            if (caret.top < top) scroll.scrollTo(caret.top.toInt())
+            else if (caret.bottom > top + height) scroll.scrollTo(caret.bottom.toInt() - height)
+        }
+    }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (existing && mark != Reading()) {
+            focus.requestFocus()
+            withFrameNanos { }
+            scroll.scrollTo(mark.editorY)
+        }
+    }
     var confirm by remember { mutableStateOf(false) }
     val kind = if (initial.note) "note" else "document"
     val accent = if (initial.note) amber else mint
-    val valid = title.isNotBlank() || body.isNotBlank()
+    val valid = title.isNotBlank() || body.text.isNotBlank()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(Modifier.size(960.dp, 668.dp).glass().padding(36.dp),
+        Column(Modifier.size(1040.dp, 766.dp).glass().padding(36.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text((if (existing) "Edit " else "New ") + kind, color = accent, fontSize = 32.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text((if (existing) "Edit " else "New ") + kind, color = accent, fontSize = 32.sp)
+                Spacer(Modifier.weight(1f))
+                if (!body.selection.collapsed) Text("${body.selection.length} selected", color = accent, fontSize = 21.sp)
+                Action("Select paragraph", enabled = body.text.isNotBlank()) {
+                    val range = body.text.paragraphAt(body.selection.min)
+                    focus.requestFocus()
+                    body = body.copy(selection = TextRange(range.first, range.last + 1))
+                }
+            }
             Field(title, "Title", accent, Modifier.height(82.dp), true) { title = it }
-            Field(body, if (initial.note) "Write a note…" else "Write or paste your document…",
-                accent, Modifier.weight(1f), false) { body = it }
+            val shape = RoundedCornerShape(18.dp)
+            CompositionLocalProvider(LocalTextSelectionColors provides
+                TextSelectionColors(accent, accent.copy(alpha = .32f))) {
+                BasicTextField(body, {
+                    followCursor = it.text != body.text || it.selection != body.selection
+                    body = it
+                }, onTextLayout = { layout = it },
+                    modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(focus)
+                        .background(slate, shape).border(2.dp, accent, shape).padding(20.dp)
+                        .verticalScroll(scroll),
+                    cursorBrush = SolidColor(accent), textStyle = TextStyle(color = Color.White, fontSize = 24.sp),
+                    decorationBox = { input ->
+                        Box {
+                            if (body.text.isEmpty()) Text("Write or paste your $kind…", color = muted, fontSize = 24.sp)
+                            input()
+                        }
+                    })
+            }
+            Field(next, "Pin a next step (optional)", accent, Modifier.height(82.dp), true) {
+                if (it.length <= 160) next = it
+            }
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (confirm) {
@@ -47,7 +108,9 @@ internal fun Editor(
                     Action("Cancel", onClick = onCancel)
                     Action(if (existing) "Apply" else "Create", true, valid) {
                         val name = title.trim().ifEmpty { if (initial.note) "Untitled note" else "Untitled document" }
-                        onApply(initial.copy(title = name, body = body))
+                        onApply(initial.copy(title = name, body = body.text,
+                            reading = Reading(body.selection.start, body.selection.end, scroll.value,
+                                mark.panelY, next.trim())))
                     }
                 }
             }

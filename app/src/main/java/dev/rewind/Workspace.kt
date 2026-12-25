@@ -54,11 +54,17 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     var session by remember { mutableStateOf(initial) }
     var desk by remember { mutableStateOf(initial.desk) }
     // Keep reading positions while previewing. Another desk can reuse these panel IDs.
-    val scrolls = remember { mutableMapOf<Int, ScrollState>() }
+    val scrolls = remember { mutableStateMapOf<Int, ScrollState>() }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    val dirty = session.history.active == null || desk != session.desk
+    val workingDesk by remember(desk) { derivedStateOf {
+        Desk(desk.panels.map { p ->
+            val y = scrolls[p.id]?.value ?: p.reading.panelY
+            if (y == p.reading.panelY) p else p.copy(reading = p.reading.copy(panelY = y))
+        })
+    } }
+    val dirty = session.history.active == null || workingDesk != session.desk
     var reviewing by remember { mutableStateOf(false) }
     var moving by remember { mutableStateOf(false) }
     // Both surfaces share one progress value. Keep the outgoing surface alive
@@ -109,7 +115,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                 if (!saving && !moving) {
                     saving = true
                     failed = false
-                    val working = desk
+                    val working = workingDesk
                     val before = session
                     scope.launch {
                         try {
@@ -199,7 +205,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                         Spacer(Modifier.weight(1f))
                         Text("⠿  Drag", fontSize = 20.sp, color = muted)
                     }
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrolls.getOrPut(panel.id) { ScrollState(0) })
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scrolls.getOrPut(panel.id) { ScrollState(panel.reading.panelY) })
                         .padding(horizontal = 24.dp),
                         horizontalAlignment = if (illustrated) Alignment.CenterHorizontally else Alignment.Start) {
                         if (illustrated) ApartmentMark()
@@ -210,7 +216,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                     Row(Modifier.fillMaxWidth().height(54.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(108.dp).fillMaxHeight().deskTap { editing = panel },
                             contentAlignment = Alignment.Center) {
-                            Text("Edit", color = Color.White, fontSize = 21.sp)
+                            Text(if (panel.reading == Reading()) "Edit" else "Resume", color = Color.White, fontSize = 21.sp)
                         }
                         Spacer(Modifier.weight(1f))
                         Box(Modifier.width(128.dp).fillMaxHeight().then(handle(true)),

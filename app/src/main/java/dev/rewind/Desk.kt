@@ -19,7 +19,26 @@ data class Frame(val x: Float, val y: Float, val w: Float, val h: Float) {
     }
 }
 
-data class Panel(val id: Int, val note: Boolean, val title: String, val body: String, val frame: Frame)
+// Offsets refer to this immutable checkpoint's own UTF-16 text, including reversed selections.
+data class Reading(
+    val start: Int = 0, val end: Int = 0, val editorY: Int = 0,
+    val panelY: Int = 0, val next: String = ""
+) {
+    init { require(editorY >= 0 && panelY >= 0 && next.length <= 160) }
+}
+
+fun String.paragraphAt(cursor: Int): IntRange {
+    require(cursor in 0..length)
+    val start = lastIndexOf('\n', cursor - 1) + 1
+    val end = indexOf('\n', cursor).let { if (it < 0) length else it }
+    return start until end
+}
+
+data class Panel(val id: Int, val note: Boolean, val title: String, val body: String,
+                 val frame: Frame, val reading: Reading = Reading()) {
+    init { require(reading.start in 0..body.length && reading.end in 0..body.length) }
+    val passage get() = body.substring(minOf(reading.start, reading.end), maxOf(reading.start, reading.end))
+}
 
 data class Desk(val panels: List<Panel>) {
     init {

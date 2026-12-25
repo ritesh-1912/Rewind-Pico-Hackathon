@@ -63,6 +63,16 @@ internal fun RecoveryScreen(store: DeskStore, session: Session, dirty: Boolean, 
                 .glass(violet, focus = ai != null)
                 .verticalScroll(scroll).padding(22.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 if (dirty) Text("Showing the save only. Your unsaved desk is still open.", color = amber, fontSize = 20.sp)
+                for (panel in session.desk.panels.asReversed()) {
+                    if (panel.reading.next.isNotBlank()) {
+                        Label("Pinned next step · ${panel.title}", amber)
+                        Paragraph(panel.reading.next)
+                    }
+                    if (panel.reading.start != panel.reading.end) {
+                        Label("Selected in ${panel.title}", mint)
+                        Paragraph(panel.passage)
+                    }
+                }
                 if (ai != null) {
                     Label("✦   AI summary   ·   Mistral", violet)
                     Text(ai.focus, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)

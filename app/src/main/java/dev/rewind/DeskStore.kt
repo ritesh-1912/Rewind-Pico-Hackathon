@@ -15,7 +15,9 @@ private fun decode(text: String): Desk {
         val item = array.getJSONObject(index)
         fun number(key: String) = item.getDouble(key).toFloat()
         Panel(item.getInt("id"), item.getBoolean("note"), item.getString("title"),
-            item.getString("body"), Frame(number("x"), number("y"), number("w"), number("h")))
+            item.getString("body"), Frame(number("x"), number("y"), number("w"), number("h")),
+            Reading(item.optInt("start"), item.optInt("end"), item.optInt("editorY"),
+                item.optInt("panelY"), item.optString("next")))
     })
 }
 
@@ -23,6 +25,8 @@ private fun encode(desk: Desk): String {
     val array = JSONArray()
     for (panel in desk.panels) with(panel) {
         array.put(JSONObject().put("id", id).put("note", note).put("title", title).put("body", body)
+            .put("start", reading.start).put("end", reading.end).put("editorY", reading.editorY)
+            .put("panelY", reading.panelY).put("next", reading.next)
             .put("x", frame.x.toDouble()).put("y", frame.y.toDouble())
             .put("w", frame.w.toDouble()).put("h", frame.h.toDouble()))
     }
