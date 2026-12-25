@@ -29,16 +29,40 @@ import kotlinx.coroutines.withContext
 fun Workspace(store: DeskStore) {
     var initial by remember { mutableStateOf<Session?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var available by remember { mutableStateOf(false) }
+    var recover by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf(false) }
     LaunchedEffect(failed) {
         if (!failed) {
-            try { initial = withContext(Dispatchers.IO) { store.load() } }
-            catch (_: Exception) { failed = true }
+            try {
+                initial = withContext(Dispatchers.IO) { if (recover) store.recover() else store.load() }
+            } catch (_: Exception) {
+                available = withContext(Dispatchers.IO) { store.recoveryAvailable() }
+                recover = false
+                confirm = false
+                failed = true
+            }
         }
     }
     val loaded = initial
     if (loaded == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (failed) Action("Couldn’t open desk · Retry") { failed = false }
+            if (failed) Column(Modifier.width(900.dp).glass().padding(32.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text("Couldn’t open this desk", color = amber, fontSize = 32.sp)
+                Text(if (available) "A verified local copy is available. Newer work may be missing. The original file will be kept."
+                    else "Check free space and retry. No verified recovery copy is available.",
+                    color = Color.White, fontSize = 24.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    if (confirm) {
+                        Action("Cancel") { confirm = false }
+                        Action("Confirm recovery", true) { recover = true; failed = false }
+                    } else {
+                        Action("Retry") { failed = false }
+                        if (available) Action("Recover local copy") { confirm = true }
+                    }
+                }
+            }
             else Text("Opening desk…", color = Color.White, fontSize = 26.sp)
         }
         return
@@ -57,7 +81,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
     val scrolls = remember { mutableStateMapOf<Int, ScrollState>() }
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     var saving by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf<String?>(null) }
     val workingDesk by remember(desk) { derivedStateOf {
         Desk(desk.panels.map { p ->
             val y = scrolls[p.id]?.value ?: p.reading.panelY
@@ -75,7 +99,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         travel(220) { progress = 1f - it }
         reviewing = false
         sheet = null
-        failed = false
+        failed = null
         moving = false
     }
     fun switch(to: Sheet?, recap: Boolean = false) {
@@ -111,10 +135,10 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         }) {
             if (reviewing) RecoveryScreen(store, displayed, wasDirty, 1f - progress) { switch(null) }
             else if (open != null) Checkpoints(store, open, displayed, wasDirty, saving || moving, failed,
-                close = { if (open == Sheet.NAME) { sheet = null; failed = false } else switch(null) }) { operation ->
+                close = { if (open == Sheet.NAME) { sheet = null; failed = null } else switch(null) }) { operation ->
                 if (!saving && !moving) {
                     saving = true
-                    failed = false
+                    failed = null
                     val working = workingDesk
                     val before = session
                     scope.launch {
@@ -125,8 +149,10 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                             session = next
                             if (operation !is Operation.Delete) desk = next.desk
                             if (operation !is Operation.Save) revealDesk() else sheet = null
-                        } catch (_: Exception) {
-                            failed = true
+                        } catch (e: Exception) {
+                            failed = if (e is android.database.sqlite.SQLiteFullException)
+                                "Storage full. Free some space and retry. Your desk is unchanged."
+                            else "Couldn’t finish. Your desk is unchanged. Please retry."
                         } finally {
                             saving = false
                             moving = false
@@ -147,7 +173,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
         return
     }
     val examples = remember { Desk.sample().panels.filterNot { it.note } }
-    val status = if (dirty) "Unsaved" else "✓  Saved"
+    val status = if (!store.backupReady && !dirty) "Saved · backup failed" else if (dirty) "Unsaved" else "✓  Saved"
     Column(Modifier.fillMaxSize().graphicsLayer {
         alpha = surfaceOpacity(1f - progress)
         scaleX = if (reviewing) 1f else 1f - .56f * progress
@@ -159,7 +185,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             Text("◀◀", color = mint, fontSize = 29.sp)
             Text("Rewind", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 32.sp)
             Spacer(Modifier.weight(1f))
-            Text(status, color = if (dirty) amber else mint, fontSize = 22.sp)
+            Text(status, color = if (dirty || !store.backupReady) amber else mint, fontSize = 22.sp)
             Spacer(Modifier.width(1.dp).height(38.dp).background(muted.copy(alpha = .45f)))
             Action("Timeline") { switch(Sheet.HISTORY) }
             Action("Where was I?") { switch(null, recap = true) }

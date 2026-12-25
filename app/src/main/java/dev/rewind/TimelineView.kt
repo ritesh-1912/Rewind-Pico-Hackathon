@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun TimelineView(
-    store: DeskStore, history: History, dirty: Boolean, busy: Boolean, error: Boolean,
+    store: DeskStore, history: History, dirty: Boolean, busy: Boolean, error: String?,
     format: DateTimeFormatter, close: () -> Unit, list: () -> Unit,
     pending: Operation?, confirm: (Operation?) -> Unit, submit: (Operation) -> Unit
 ) {
@@ -118,7 +118,7 @@ internal fun TimelineView(
         Column(Modifier.glass(radius = 46).padding(horizontal = 22.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val message = when {
-                error -> "Couldn’t restore. Your desk is unchanged."
+                error != null -> error
                 dirty -> "Switching will keep a copy of your unsaved work."
                 else -> null
             }

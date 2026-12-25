@@ -2,6 +2,8 @@ package dev.rewind
 
 import android.app.Application
 import android.content.ContentValues
+import android.database.DatabaseErrorHandler
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.AtomicFile
@@ -67,7 +69,72 @@ private class Records(private val db: SQLiteDatabase) : Archive {
     }
 }
 
-class DeskStore(private val app: Application) : SQLiteOpenHelper(app, "rewind.db", null, 1) {
+// Android's default corruption handler can delete the original before the user sees it.
+private val preserveFiles = DatabaseErrorHandler {
+    throw SQLiteDatabaseCorruptException("Unreadable workspace")
+}
+
+class DeskStore(private val app: Application, name: String = "rewind.db") :
+    SQLiteOpenHelper(app, name, null, 1, preserveFiles) {
+    private val primary = app.getDatabasePath(name)
+    private val backup = File(app.noBackupFilesDir, "$name.snapshot")
+    @Volatile var backupReady = false
+        private set
+
+    private fun verified(db: SQLiteDatabase): Session {
+        check(db.version == 1 && db.isDatabaseIntegrityOk)
+        val session = current(db)
+        val history = session.history
+        check(history.undo == null || history.entry(history.undo) != null)
+        val records = Records(db)
+        for (entry in history.entries) check(records.read(entry.id).panels.size == entry.count)
+        return session
+    }
+
+    private fun inspect(file: File) = SQLiteDatabase.openDatabase(
+        file.path, null, SQLiteDatabase.OPEN_READONLY, preserveFiles
+    ).use { verified(it) }
+
+    // Commit the live desk first. A failed snapshot must never turn a successful
+    // Save into a retry or overwrite the last verified recovery point.
+    private fun snapshot(db: SQLiteDatabase, expected: Session) {
+        val temp = File(backup.path + ".new")
+        backupReady = try {
+            SQLiteDatabase.deleteDatabase(temp)
+            db.execSQL("VACUUM INTO ?", arrayOf(temp.path))
+            check(inspect(temp) == expected)
+            java.io.RandomAccessFile(temp, "rw").use { it.fd.sync() }
+            android.system.Os.rename(temp.path, backup.path)
+            true
+        } catch (e: Exception) {
+            android.util.Log.w("Rewind", "Recovery snapshot unavailable: ${e.javaClass.simpleName}")
+            false
+        } finally {
+            temp.delete()
+        }
+    }
+
+    @Synchronized fun recoveryAvailable(): Boolean = try {
+        backup.isFile && inspect(backup).history.entries.isNotEmpty()
+    } catch (_: Exception) { false }
+
+    @Synchronized fun recover(): Session {
+        close()
+        val replacement = File(primary.path + ".replacement")
+        val quarantine = File(primary.path + ".damaged-" + System.currentTimeMillis())
+        backup.copyTo(replacement, overwrite = true)
+        check(inspect(replacement).history.entries.isNotEmpty())
+        java.io.RandomAccessFile(replacement, "rw").use { it.fd.sync() }
+        // Preserve the old database and its journals, even if it is unreadable.
+        if (primary.exists()) android.system.Os.rename(primary.path, quarantine.path)
+        for (suffix in listOf("-wal", "-shm", "-journal")) {
+            val sidecar = File(primary.path + suffix)
+            if (sidecar.exists()) android.system.Os.rename(sidecar.path, quarantine.path + suffix)
+        }
+        android.system.Os.rename(replacement.path, primary.path)
+        return load()
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE saves(id INTEGER PRIMARY KEY, name TEXT NOT NULL,
             created INTEGER NOT NULL, panels INTEGER NOT NULL, content TEXT NOT NULL)""")
@@ -96,7 +163,12 @@ class DeskStore(private val app: Application) : SQLiteOpenHelper(app, "rewind.db
 
     @Synchronized
     fun load(): Session {
+        check(primary.length() > 0 || !backup.exists())
         val db = writableDatabase
+        return verified(db).also { snapshot(db, it) }
+    }
+
+    private fun current(db: SQLiteDatabase): Session {
         val records = Records(db)
         val history = db.rawQuery("SELECT active, undo FROM state", null).use {
             check(it.moveToFirst())
@@ -110,14 +182,20 @@ class DeskStore(private val app: Application) : SQLiteOpenHelper(app, "rewind.db
     fun commit(session: Session, working: Desk, operation: Operation): Session {
         val db = writableDatabase
         db.beginTransaction()
+        val result: Session
         try {
-            val result = Records(db).change(session, working, operation)
+            result = Records(db).change(session, working, operation)
             db.execSQL("UPDATE state SET active=?, undo=? WHERE singleton=1",
                 arrayOf<Any?>(result.history.active, result.history.undo))
             db.setTransactionSuccessful()
-            return result
-        } finally {
-            db.endTransaction()
+        } catch (failure: Throwable) {
+            // SQLITE_FULL can roll back inside SQLite. Keep that error even if
+            // Android attempts a second rollback while releasing the session.
+            try { db.endTransaction() } catch (cleanup: Exception) { failure.addSuppressed(cleanup) }
+            throw failure
         }
+        db.endTransaction()
+        snapshot(db, result)
+        return result
     }
 }

@@ -2,4 +2,5 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Prove that recovery works without any network access, even loopback. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <instrumentation android:name="dev.rewind.StorageProbe" android:targetPackage="dev.rewind.qa"/>
 </manifest>

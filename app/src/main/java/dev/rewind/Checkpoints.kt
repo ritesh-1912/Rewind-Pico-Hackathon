@@ -21,7 +21,7 @@ internal enum class Sheet { NAME, HISTORY }
 
 @Composable
 internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty: Boolean, busy: Boolean,
-                         error: Boolean, close: () -> Unit, submit: (Operation) -> Unit) {
+                         error: String?, close: () -> Unit, submit: (Operation) -> Unit) {
     val history = session.history
     var name by remember { mutableStateOf("") }
     val naming = sheet == Sheet.NAME
@@ -47,7 +47,7 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                 }
                 Action(if (naming) "Cancel" else "Back", enabled = !busy, onClick = close)
             }
-            if (error) Text("Couldn’t finish. Your desk is unchanged. Please retry.", color = amber, fontSize = 21.sp)
+            if (error != null) Text(error, color = amber, fontSize = 21.sp)
             if (naming) {
                 Text("Each save keeps a separate copy, even with the same name.", color = muted, fontSize = 23.sp)
                 Field(name, "Name this checkpoint", mint, Modifier.height(84.dp), true) {
