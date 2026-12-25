@@ -1,14 +1,14 @@
 # Rewind entry review
 
-Checked against the [official rules](https://pico-space-program.devpost.com/rules), [event page](https://pico-space-program.devpost.com/) and live Devpost submission fields on December 24, 2026. The submission cutoff is February 1, 2027 at noon Pacific time. Recheck event updates before final submission.
+Checked against the [official rules](https://pico-space-program.devpost.com/rules), [event page](https://pico-space-program.devpost.com/) and live Devpost submission fields on December 24, 2026, with the form fields rechecked on December 26, 2026. The submission cutoff is February 1, 2027 at noon Pacific time. Recheck event updates before final submission.
 
 ## Evidence for the judges
 
 | Criterion | Weight | What to inspect |
 | --- | --- | --- |
-| Innovation & Creativity | 25% | At 00:07 the miniature uses panel geometry to help someone recognize a previous decision. The question about parking explains why the third listing mattered. |
-| Spatial Experience Design | 25% | At 00:14 the selected desk comes forward between tilted neighbors. Restore returns its saved layout. Undo makes the exploration reversible. The timeline also offers a list. |
-| Technical Implementation | 25% | At 00:33 the app compares real saves. At 00:48 the agent workflow explains PICO CLI testing and the separate confirmation. See the [timing checks](../checks/demo/README.md) and [persistence test](../checks/demo/restart.png). |
+| Innovation & Creativity | 25% | At 00:19 the miniature uses panel geometry to help someone recognize a previous decision. The question about parking explains why the cheaper listing might cost more. |
+| Spatial Experience Design | 25% | At 00:25 the selected preview becomes the active desk. Restore returns its saved layout. Undo makes the exploration reversible. The timeline also offers a list. |
+| Technical Implementation | 25% | At 00:37 the app compares real saves offline. At 01:02 Codex tests a damaged database. See the [recovery evidence](../checks/recovery/README.md). See the [timing checks](../checks/demo/README.md) and [persistence test](../checks/demo/restart.png). |
 | Polish & Presentation | 25% | The [film](Rewind.mp4) uses the real controller run, English text, source highlights and a purpose-made score. The same mint, violet and amber cues connect the desk, timeline and recap. |
 
 ## Prepared
@@ -18,7 +18,7 @@ Checked against the [official rules](https://pico-space-program.devpost.com/rule
 - [x] Free [commit-pinned APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) downloaded without credentials. SHA-256 matched the emulator install. Keep it available without changes until winners are announced.
 - [x] [Judge instructions](judges.md) include setup, a repeatable example, expected results, optional Mac pairing and offline use. The AI feature requires a paired Mac and is clearly identified in the video and draft.
 - [x] [English project copy and all eleven form fields](../devpost-submission.md). No separate website or ZIP is required by the current form.
-- [x] [YouTube copy and cover](youtube.md). Film duration is 72 seconds at 1920 × 1080. The source is [recorded emulator footage](../checks/demo/rehearsal.mp4). The soundtrack is original generated audio.
+- [x] [YouTube copy and cover](youtube.md). Film duration is 72 seconds at 1920 × 1080. The film uses demo footage and [QA recordings and stills](../checks/recovery/README.md). The soundtrack is original generated audio.
 
 ## Still required before submitting
 

@@ -2,20 +2,22 @@
 
 **The pitch** — Reopen a decision where you left it. Rewind saves a spatial desk, lets you walk back through earlier layouts and helps you find the next question to ask.
 
-The film follows one interrupted apartment search. It uses the real [emulator recording](../checks/demo/rehearsal.mp4), with holds for reading and an original instrumental track. All the storytelling is on screen. No generated product footage or simulated AI responses.
+The film follows a fictional apartment search and a short reading test. The opening uses the updated demo. The offline walkthrough and recovery tests use the separate QA package. The film labels emulator stills, including a real response from the paired Mac. The original instrumental track accompanies English on-screen text.
 
-| Film | What the viewer sees | What it establishes |
+| Seconds | Scene | On-screen story |
 | --- | --- | --- |
-| 00–07 | Oak Court and Riverside | A cheaper listing might cost more once parking is included. |
-| 07–14 | The curved timeline | Find a comparison by recognizing its shape. |
-| 14–21 | Rent comparison | Preview a saved desk before changing the current one. |
-| 21–27 | Maple House returns | Restore brings back the original panel content and positions. |
-| 27–33 | Undo restore | Return to the two finalists. |
-| 33–40 | Where was I? | Saved changes and the open question are available offline. |
-| 40–48 | Live recap and source | Optional Mac inference suggests a call. The parking price stays unknown. |
-| 48–56 | Real timeline replay | Explain how the coding agent built and tested the spatial interaction. |
-| 56–65 | Restore confirmation replay | Show one bug, the input trace that exposed it, and the guard added to protect a desk. |
-| 65–72 | Return to the shortlist | The decision has become a specific phone call. |
+| 00–06 | The Decision | Riverside includes parking. Oak Court costs less, but its parking fee is missing. |
+| 06–11 | Recenter | One tap centers my note without resizing it or moving the two listings. |
+| 11–19 | Reading Place | Select the line. Pin a task. Apply the edit, then save the desk as a checkpoint. |
+| 19–25 | Spatial Timeline | I recognize the old layout. Three apartments and a note. I can preview it first. |
+| 25–31 | Restore | I confirm the switch. Each listing returns to its place, with its original text. |
+| 31–37 | Undo | Even after restarting, I can undo the restore and keep both versions. |
+| 37–44 | Offline Recap | With Wi-Fi off, I can still see the edited note and the listing I removed. |
+| 44–50 | Optional Ai | I approve the saved excerpts. Mistral on my Mac points back to the parking note. |
+| 50–56 | Reading Test | A longer document reopens at the saved scroll position. My selection and next step are still there. |
+| 56–62 | Checkpoints | Deleting a save takes confirmation. The current desk and Undo checkpoint are protected. |
+| 62–68 | Agent Testing | Codex ran PICO CLI tests and damaged a test copy. Rewind recovered the desk from a verified backup. |
+| 68–72 | Rewind | Ask Oak Court about parking. Above $75 a month, Riverside wins. |
 
 ## Alternative live introduction
 

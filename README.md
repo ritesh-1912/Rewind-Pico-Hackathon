@@ -6,7 +6,7 @@ Save named versions of a PICO workspace and return to an earlier comparison with
 
 [Watch Rewind](submission/Rewind.mp4) · [Download the demo APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) · [Install and test](submission/judges.md)
 
-## New in source
+## Reading and recovery
 
 Reopen a selected passage with **Resume**, pin a next step and restore your scroll position. **Recenter** moves the front panel. **Timeline → List** lets you delete older checkpoints with confirmation. Rewind keeps a verified recovery copy in private app storage. [Instructions and emulator checks](checks/recovery/README.md).
 
@@ -14,7 +14,7 @@ The download above includes the reading and recovery improvements. Run `./script
 
 ## Hackathon demo
 
-[Watch the rehearsal](checks/demo/rehearsal.mp4) · [Presenter guide](docs/demo.md) · [Test results](checks/demo/README.md)
+[Watch the original Stage 9 rehearsal](checks/demo/rehearsal.mp4) · [Presenter guide](docs/demo.md) · [Test results](checks/demo/README.md)
 
 With RewindTest running, use `./scripts/demo` to install the separate sample workspace. Run `./scripts/demo-check` before presenting to check the connection and warm the optional local model.
 
