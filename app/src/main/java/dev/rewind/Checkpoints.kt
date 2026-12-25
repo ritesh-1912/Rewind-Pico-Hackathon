@@ -79,6 +79,10 @@ internal fun Checkpoints(store: DeskStore, sheet: Sheet, session: Session, dirty
                                 Text("#${item.id}   ·   ${format.format(Instant.ofEpochMilli(item.savedAt))}   ·   ${item.count} panels",
                                     color = muted, fontSize = 20.sp)
                             }
+                            if (history.canDelete(item.id)) {
+                                Action("Delete", enabled = !busy && pending == null) { pending = Operation.Delete(item.id) }
+                                Spacer(Modifier.width(14.dp))
+                            }
                             if (current) Text("Current", color = mint, fontSize = 23.sp)
                             else Action("Restore", true, !busy && pending == null) { pending = Operation.Restore(item.id) }
                         }
@@ -94,14 +98,16 @@ internal fun SwitchPrompt(history: History, operation: Operation, busy: Boolean,
     val undo = operation == Operation.Undo
     val target = history.entry(when (operation) {
         Operation.Undo -> history.undo
+        is Operation.Delete -> operation.id
         is Operation.Restore -> operation.id
         is Operation.Save -> return
     }) ?: return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text("Return to #${target.id} · ${target.name}?", Modifier.weight(1f),
+        val deleting = operation is Operation.Delete
+        Text(if (deleting) "Permanently delete #${target.id} · ${target.name}?" else "Return to #${target.id} · ${target.name}?", Modifier.weight(1f),
             color = Color.White, fontSize = 24.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Action("Cancel", enabled = !busy, onClick = cancel)
-        Action(if (undo) "Confirm undo" else "Confirm restore", primary = true, enabled = !busy) { submit(operation) }
+        Action(if (deleting) "Delete forever" else if (undo) "Confirm undo" else "Confirm restore", primary = true, enabled = !busy) { submit(operation) }
     }
 }

@@ -31,6 +31,12 @@ android {
             manifestPlaceholders["deskId"] = "RewindDemoDesk"
             buildConfigField("boolean", "DEMO", "true")
         }
+        create("qa") {
+            initWith(getByName("demo"))
+            applicationIdSuffix = ".qa"
+            manifestPlaceholders["rewindLabel"] = "Rewind QA"
+            manifestPlaceholders["deskId"] = "RewindQaDesk"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

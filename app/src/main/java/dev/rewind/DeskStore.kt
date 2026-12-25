@@ -30,6 +30,11 @@ private fun encode(desk: Desk): String {
 }
 
 private class Records(private val db: SQLiteDatabase) : Archive {
+    override fun delete(id: Long) {
+        check(db.delete("saves", "id=? AND NOT EXISTS (SELECT 1 FROM state WHERE active=? OR undo=?)",
+            Array(3) { id.toString() }) == 1)
+    }
+
     override fun listEntries() = db.rawQuery(
         "SELECT id, name, created, panels FROM saves ORDER BY id DESC", null
     ).use { rows ->

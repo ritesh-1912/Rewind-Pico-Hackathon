@@ -114,11 +114,11 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
                     scope.launch {
                         try {
                             val next = withContext(Dispatchers.IO) { store.commit(before, working, operation) }
-                            val restore = operation !is Operation.Save
+                            val restore = operation is Operation.Restore || operation == Operation.Undo
                             if (restore) scrolls.clear()
                             session = next
-                            desk = next.desk
-                            if (restore) revealDesk() else sheet = null
+                            if (operation !is Operation.Delete) desk = next.desk
+                            if (operation !is Operation.Save) revealDesk() else sheet = null
                         } catch (_: Exception) {
                             failed = true
                         } finally {
@@ -226,6 +226,7 @@ private fun DeskScreen(store: DeskStore, initial: Session) {
             Action("+ Doc") { editing = desk.draft(false) }
             Action("+ Note") { editing = desk.draft(true) }
             Action("Arrange", enabled = desk.panels.isNotEmpty()) { desk = desk.arrange() }
+            Action("Recenter", enabled = desk.panels.isNotEmpty()) { desk = desk.recenter() }
             Action("Next", enabled = desk.panels.size > 1) { desk = desk.cycle() }
             Action("Save", primary = true) { sheet = Sheet.NAME }
         }

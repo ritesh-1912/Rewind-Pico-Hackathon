@@ -9,6 +9,28 @@ class HistoryTest : Archive {
     private val desks = mutableListOf(a, b)
     private val entries = mutableListOf(Checkpoint(0, "A", 10, 3), Checkpoint(1, "B", 20, 3))
     private val current = Session(History(entries.toList(), 1, null), b)
+    override fun delete(id: Long) { entries.removeAll { it.id == id } }
+
+    @Test fun deletionProtectsRecoveryAndLeavesSavedBaselineAlone() {
+        val restored = change(current, b, Operation.Restore(0))
+        for (id in listOf(0L, 1L, 99L)) {
+            assertTrue(runCatching { change(restored, a, Operation.Delete(id)) }.isFailure)
+        }
+        val after = change(current, a, Operation.Delete(0))
+        assertEquals(b, after.desk)
+        assertEquals(listOf(1L), after.history.entries.map { it.id })
+    }
+
+    @Test fun centerKeepsSizeAndOtherPanels() {
+        val centered = a.recenter()
+        assertEquals(a.panels.dropLast(1), centered.panels.dropLast(1))
+        val frame = centered.panels.last().frame
+        assertEquals(.5f, frame.y + frame.h / 2, .0001f)
+        assertEquals(.5f, frame.x + frame.w / 2, .0001f)
+        assertEquals(a.panels.last().frame.h, frame.h)
+        assertEquals(centered, centered.recenter())
+    }
+
     override fun listEntries() = entries.toList()
     override fun read(id: Long) = desks[id.toInt()]
     override fun append(name: String, desk: Desk): Long {

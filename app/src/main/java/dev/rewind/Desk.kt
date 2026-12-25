@@ -26,6 +26,11 @@ data class Desk(val panels: List<Panel>) {
         require(panels.distinctBy { it.id }.size == panels.size)
     }
     fun front(panel: Panel) = Desk(panels.filterNot { it.id == panel.id } + panel)
+    fun recenter(): Desk {
+        val top = panels.lastOrNull() ?: return this
+        val f = top.frame
+        return front(top.copy(frame = f.copy(x = (1f - f.w) / 2, y = (1f - f.h) / 2)))
+    }
     fun cycle() = if (panels.isEmpty()) this else front(panels.first())
     fun remove(id: Int) = Desk(panels.filterNot { it.id == id })
 
