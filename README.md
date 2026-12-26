@@ -4,9 +4,9 @@ Save named versions of a PICO workspace and return to an earlier comparison with
 
 ## PICO Space Program
 
-[Watch Rewind](submission/Rewind.mp4) · [Download the demo APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/b6eefd83417132266a5b69fd316dc9c6489c263a/releases/submission/Rewind-Demo.apk) · [Install and test](submission/judges.md)
+[Watch Rewind on YouTube](https://www.youtube.com/watch?v=pqZV6dy7ZWQ) · [Download the demo APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/b6eefd83417132266a5b69fd316dc9c6489c263a/releases/submission/Rewind-Demo.apk) · [Install and test](submission/judges.md)
 
-[Final test results](checks/final/README.md) · [English captions](submission/Rewind.en.srt)
+[Final test results](checks/final/README.md) · [Original video](submission/Rewind.mp4) · [English captions](submission/Rewind.en.srt)
 
 ## Reading and recovery
 

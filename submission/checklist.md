@@ -19,12 +19,12 @@ Checked against the [official rules](https://pico-space-program.devpost.com/rule
 - [x] [Judge instructions](judges.md) include setup, a repeatable example, expected results, optional Mac pairing and offline use. The AI feature requires a paired Mac and is clearly identified in the video and draft.
 - [x] [English project copy and all eleven form fields](../devpost-submission.md). No separate website or ZIP is required by the current form.
 - [x] [YouTube copy and cover](youtube.md). Film duration is 110 seconds at 1920 × 1080. The film uses demo footage and [QA recordings and stills](../checks/recovery/README.md). English narration and music were generated with OpenAI Sound.
+- [x] Published the [public YouTube demo](https://www.youtube.com/watch?v=pqZV6dy7ZWQ), verified playback and captions while signed out, and added the watch URL to the [Devpost draft](../devpost-submission.md#demo-video-and-gallery).
 
 ## Still required before submitting
 
 - [ ] Verify the actual representative's legal residence, age of majority, eligibility and team status under section 3. Use the formal rules over the broad registration summary. An individual outside the permitted countries cannot enter solo or represent a team. Check all other exclusions, team affiliations and entry limits. Keep representative details out of this repository.
 - [ ] Confirm the active PICO developer account and membership in the [official Discord](https://discord.gg/bCFgjmjKCr). Confirm all entrants accept the rules, have rights to the materials, comply with applicable PICO policies, and have checked the AI model list against their records. Keep prompt records private in case the sponsor requests them.
-- [ ] Publish the exact final video publicly on YouTube, check anonymous playback and insert the YouTube watch URL. The repository copy cannot fill that field.
 - [ ] Review the final form and eligibility declarations with the representative. Obtain explicit authorization before sending. Verify the receipt and public project URL.
 
 ## Development evidence

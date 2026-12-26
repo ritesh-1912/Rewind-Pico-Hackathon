@@ -1,10 +1,8 @@
-# YouTube upload copy
+# Rewind on YouTube
 
 **Title** — Rewind | Is the apartment really $75 cheaper? | PICO Space Program
 
-[Upload video](Rewind.mp4) · [Thumbnail](cover.jpg) · [English captions](Rewind.en.srt)
-
-Use Public visibility for the competition. Check signed-out playback and paste the watch URL into Devpost.
+[Watch on Thunderbolt](https://www.youtube.com/watch?v=pqZV6dy7ZWQ) · [Original video](Rewind.mp4) · [Thumbnail](cover.jpg) · [English captions](Rewind.en.srt)
 
 ## Description
 

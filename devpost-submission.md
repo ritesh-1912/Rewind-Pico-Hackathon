@@ -85,7 +85,11 @@ Download the free Rewind-Demo.apk from the APK field. Start the official PICO em
 
 ## Demo video and gallery
 
-The required video field needs the public YouTube URL after publication. The [finished film](submission/Rewind.mp4) and [YouTube upload copy](submission/youtube.md) are ready. The [storyboard](submission/story.md) gives the timing. No separate website is needed. Use the APK field for access.
+**Demo video URL** — https://www.youtube.com/watch?v=pqZV6dy7ZWQ
+
+The public demo runs for 1 minute 50 seconds and includes English captions. Use the APK field for app access.
+
+[Original video](submission/Rewind.mp4) · [YouTube description and chapters](submission/youtube.md) · [Storyboard](submission/story.md)
 
 - [Two finalists](checks/final/undo.png) — Compare the rent and the unanswered question side by side.
 - [Timeline](checks/final/guard.png) — Inspect the earlier comparison before switching.
