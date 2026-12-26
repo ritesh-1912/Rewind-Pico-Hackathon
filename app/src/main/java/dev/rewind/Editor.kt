@@ -18,6 +18,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +37,16 @@ internal fun Editor(
     var title by remember { mutableStateOf(initial.title) }
     val mark = initial.reading
     var body by remember { mutableStateOf(TextFieldValue(initial.body, TextRange(mark.start, mark.end))) }
+    // Compose collapses the selection on blur. Keep the last range the reader
+    // actually chose when the title or next-step field takes keyboard focus.
+    var held by remember { mutableStateOf<TextRange?>(null) }
+    val selected = held ?: body.selection
+    fun Modifier.trackPress(inBody: Boolean) = pointerInput(inBody) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            held = if (inBody) null else held ?: body.selection
+        }
+    }
     var next by remember { mutableStateOf(mark.next) }
     val scroll = rememberScrollState(mark.editorY)
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -66,22 +80,25 @@ internal fun Editor(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text((if (existing) "Edit " else "New ") + kind, color = accent, fontSize = 32.sp)
                 Spacer(Modifier.weight(1f))
-                if (!body.selection.collapsed) Text("${body.selection.length} selected", color = accent, fontSize = 21.sp)
+                if (!selected.collapsed) Text("${selected.length} selected", color = accent, fontSize = 21.sp)
                 Action("Select paragraph", enabled = body.text.isNotBlank()) {
-                    val range = body.text.paragraphAt(body.selection.min)
+                    val range = body.text.paragraphAt(selected.min)
                     focus.requestFocus()
-                    body = body.copy(selection = TextRange(range.first, range.last + 1))
+                    held = TextRange(range.first, range.last + 1)
+                    body = body.copy(selection = held!!)
                 }
             }
-            Field(title, "Title", accent, Modifier.height(82.dp), true) { title = it }
+            Field(title, "Title", accent, Modifier.height(82.dp).trackPress(false), true) { title = it }
             val shape = RoundedCornerShape(18.dp)
             CompositionLocalProvider(LocalTextSelectionColors provides
                 TextSelectionColors(accent, accent.copy(alpha = .32f))) {
                 BasicTextField(body, {
                     followCursor = it.text != body.text || it.selection != body.selection
+                    if (it.text != body.text || !it.selection.collapsed) held = null
                     body = it
                 }, onTextLayout = { layout = it },
                     modifier = Modifier.weight(1f).fillMaxWidth().focusRequester(focus)
+                        .trackPress(true)
                         .background(slate, shape).border(2.dp, accent, shape).padding(20.dp)
                         .verticalScroll(scroll),
                     cursorBrush = SolidColor(accent), textStyle = TextStyle(color = Color.White, fontSize = 24.sp),
@@ -92,7 +109,7 @@ internal fun Editor(
                         }
                     })
             }
-            Field(next, "Pin a next step (optional)", accent, Modifier.height(82.dp), true) {
+            Field(next, "Pin a next step (optional)", accent, Modifier.height(82.dp).trackPress(false), true) {
                 if (it.length <= 160) next = it
             }
             Row(verticalAlignment = Alignment.CenterVertically,
@@ -109,7 +126,7 @@ internal fun Editor(
                     Action(if (existing) "Apply" else "Create", true, valid) {
                         val name = title.trim().ifEmpty { if (initial.note) "Untitled note" else "Untitled document" }
                         onApply(initial.copy(title = name, body = body.text,
-                            reading = Reading(body.selection.start, body.selection.end, scroll.value,
+                            reading = Reading(selected.start, selected.end, scroll.value,
                                 mark.panelY, next.trim())))
                     }
                 }
