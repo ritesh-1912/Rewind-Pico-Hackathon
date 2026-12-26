@@ -30,7 +30,7 @@ Rewind uses Kotlin, the PICO Spatial SDK, Compose and SQLite. The panels share o
 
 ## How AI was used
 
-OpenAI Codex helped implement the Kotlin screens, write tests, run the PICO CLI and inspect emulator captures. The agent compared touch logs with the intended targets and tested a fix for accidental restores. Codex also built a separate test app without Internet permission and ran storage failure tests on disposable data. The submission preparation used Codex with GPT-6. OpenAI ImageGen supported early interface studies. The working interface is drawn in code, and the demonstration shows real emulator footage. OpenAI Sound generated the instrumental soundtrack.
+OpenAI Codex helped implement the Kotlin screens, write tests, run the PICO CLI and inspect emulator captures. The agent compared touch logs with the intended targets and tested a fix for accidental restores. Codex also built a separate test app without Internet permission and ran storage failure tests on disposable data. The submission preparation used Codex with GPT-6. OpenAI ImageGen supported early interface studies. The working interface is drawn in code, and the demonstration shows real emulator footage. OpenAI Sound generated the English narration and original instrumental score. The video combines real controller recordings with labeled emulator stills from demo and QA sessions.
 
 The in-app AI is separate. The saved recap works locally. Only after someone chooses Send to Mac AI does Rewind send the displayed excerpts and change labels to a paired Mac running Ollama with mistral:latest. The response contains a summary, a next action and numbered sources. Rewind checks the references and numerical claims against the supplied material. People can inspect the original note and dismiss the answer. The model never edits a checkpoint.
 
@@ -63,7 +63,7 @@ Use the description above for the project story. Keep personal details in Devpos
 | Representative · 30463 | Enter the verified eligible representative’s name and legal country of residence privately. |
 | University · 30508 | Leave blank unless all members qualify and an affiliation is confirmed. |
 | Repository · 29992 | https://github.com/ritesh-1912/Rewind-Pico-Hackathon |
-| Installable APK · 29993 | https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk |
+| Installable APK · 29993 | https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/b6eefd83417132266a5b69fd316dc9c6489c263a/releases/submission/Rewind-Demo.apk |
 | Testing · 29994 | Use the testing instructions below. |
 | AI tools · 29995 | Use both paragraphs under How AI was used. |
 | Existing app · 29996 | Leave blank. This is a new project. |
@@ -87,12 +87,12 @@ Download the free Rewind-Demo.apk from the APK field. Start the official PICO em
 
 The required video field needs the public YouTube URL after publication. The [finished film](submission/Rewind.mp4) and [YouTube upload copy](submission/youtube.md) are ready. The [storyboard](submission/story.md) gives the timing. No separate website is needed. Use the APK field for access.
 
-- [Two finalists](checks/demo/desk.png) — Compare the rent and the unanswered question side by side.
-- [Timeline](checks/demo/confirm.png) — Inspect the earlier comparison before switching.
+- [Two finalists](checks/final/undo.png) — Compare the rent and the unanswered question side by side.
+- [Timeline](checks/final/guard.png) — Inspect the earlier comparison before switching.
 - [Restored workspace](checks/recovery/restart.png) — Four panels survive a restart.
 - [Restored reading position](checks/recovery/selection.png) — Station 10 is selected and the next step is pinned.
 - [Database recovery](checks/recovery/recovery.png) — A damaged test desk can be recovered with confirmation.
-- [Live recap](checks/recovery/connected.png) — Check the suggested action against the original note.
+- [Live recap](checks/final/lastai.png) — Check the suggested action against the original note.
 - [Offline fallback](checks/recovery/offline.png) — Read the saved evidence without a Mac.
 
 ## Submission readiness notes

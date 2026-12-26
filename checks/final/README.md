@@ -28,3 +28,5 @@ shasum -a 256 -c releases/submission/SHA256SUMS
 ## Scope
 
 Use the controller dot to aim inside each control. The emulator can change the window's position across launches. A tap at fixed coordinates can hit a different control after a restart. The [offline test](../recovery/README.md) used a separate QA package. No physical headset was available.
+
+The installed submission package matched the signed GitHub download byte for byte. We checked the [pin field](release.png), [repeated Restore tap](guard.png), [four-panel restoration](restore.png), [Undo](undo.png) and [live response from the paired Mac](lastai.png). The generative answer can take several seconds. The local recap is available during inference.

@@ -6,19 +6,19 @@ Checked against the [official rules](https://pico-space-program.devpost.com/rule
 
 | Criterion | Weight | What to inspect |
 | --- | --- | --- |
-| Innovation & Creativity | 25% | At 00:19 the miniature uses panel geometry to help someone recognize a previous decision. The question about parking explains why the cheaper listing might cost more. |
-| Spatial Experience Design | 25% | At 00:25 the selected preview becomes the active desk. Restore returns its saved layout. Undo makes the exploration reversible. The timeline also offers a list. |
-| Technical Implementation | 25% | At 00:37 the app compares real saves offline. At 01:02 Codex tests a damaged database. See the [recovery evidence](../checks/recovery/README.md). See the [timing checks](../checks/demo/README.md) and [persistence test](../checks/demo/restart.png). |
-| Polish & Presentation | 25% | The [film](Rewind.mp4) uses the real controller run, English text, source highlights and a purpose-made score. The same mint, violet and amber cues connect the desk, timeline and recap. |
+| Innovation & Creativity | 25% | At 00:37 the miniature uses panel geometry to help someone recognize a previous decision. The question about parking explains why the cheaper listing might cost more. |
+| Spatial Experience Design | 25% | At 00:48 the selected preview becomes the active desk. Restore returns its saved layout. Undo makes the exploration reversible. The timeline also offers a list. |
+| Technical Implementation | 25% | At 01:00 the offline recap shows changes. At 01:30 the walkthrough shows the [controller and recovery tests](../checks/final/README.md). See the [recovery evidence](../checks/recovery/README.md). See the [timing checks](../checks/demo/README.md) and [persistence test](../checks/demo/restart.png). |
+| Polish & Presentation | 25% | The [film](Rewind.mp4) uses the real controller run, English narration, captions, source highlights and a purpose-made score. The same mint, violet and amber cues connect the desk, timeline and recap. |
 
 ## Prepared
 
 - [x] Devpost registration verified. New Kotlin project with development commits inside the entry window. Official emulator build using PICO Spatial SDK 6.3.4 and PICO CLI. The form calls the native track Best Android Track Submission.
 - [x] Best Use of Agentic Workflow is supported by the video and development record. No headset, port, frontier model, university or social award claim is made.
-- [x] Free [commit-pinned APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) downloaded without credentials. SHA-256 matched the emulator install. Keep it available without changes until winners are announced.
+- [x] Free [commit-pinned APK](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/b6eefd83417132266a5b69fd316dc9c6489c263a/releases/submission/Rewind-Demo.apk) downloaded without credentials. SHA-256 matched the emulator install. Keep it available without changes until winners are announced.
 - [x] [Judge instructions](judges.md) include setup, a repeatable example, expected results, optional Mac pairing and offline use. The AI feature requires a paired Mac and is clearly identified in the video and draft.
 - [x] [English project copy and all eleven form fields](../devpost-submission.md). No separate website or ZIP is required by the current form.
-- [x] [YouTube copy and cover](youtube.md). Film duration is 72 seconds at 1920 × 1080. The film uses demo footage and [QA recordings and stills](../checks/recovery/README.md). The soundtrack is original generated audio.
+- [x] [YouTube copy and cover](youtube.md). Film duration is 110 seconds at 1920 × 1080. The film uses demo footage and [QA recordings and stills](../checks/recovery/README.md). English narration and music were generated with OpenAI Sound.
 
 ## Still required before submitting
 

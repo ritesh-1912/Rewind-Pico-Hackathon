@@ -1,114 +1,156 @@
 1
-00:00:00,000 --> 00:00:02,000
-[Instrumental music]
-Is it really $75 cheaper?
+00:00:00,500 --> 00:00:03,550
+Oak Court is seventy-five
+dollars cheaper a month.
 
 2
-00:00:02,000 --> 00:00:06,000
-Riverside includes parking. Oak Court
-costs less, but its parking fee is
-missing.
+00:00:03,550 --> 00:00:05,950
+So why haven't I signed?
 
 3
-00:00:06,000 --> 00:00:08,000
-Bring the question closer.
+00:00:06,550 --> 00:00:08,050
+Riverside includes parking.
 
 4
-00:00:08,000 --> 00:00:11,000
-One tap centers my note without resizing
-it or moving the two listings.
+00:00:08,050 --> 00:00:11,150
+Oak Court doesn't list the fee.
 
 5
-00:00:11,000 --> 00:00:13,000
-Leave myself a next step.
+00:00:12,600 --> 00:00:14,300
+I got interrupted right there.
 
 6
-00:00:13,000 --> 00:00:19,000
-Select the line. Pin a task. Apply the
-edit, then save the desk as a checkpoint.
+00:00:14,300 --> 00:00:16,500
+A week later, I could
+find both listings.
 
 7
-00:00:19,000 --> 00:00:21,000
-Which one did I drop?
+00:00:16,500 --> 00:00:18,550
+I'd forgotten what to ask.
 
 8
-00:00:21,000 --> 00:00:25,000
-I recognize the old layout. Three
-apartments and a note. I can preview it
-first.
+00:00:18,550 --> 00:00:20,550
+I built Rewind for that moment.
 
 9
-00:00:25,000 --> 00:00:27,000
-Maple House is back.
+00:00:20,550 --> 00:00:24,550
+Here it is running in the PICO emulator.
 
 10
-00:00:27,000 --> 00:00:31,000
-I confirm the switch. Each listing
-returns to its place, with its original
-text.
+00:00:24,650 --> 00:00:27,950
+I can move a document, resize it,
 
 11
-00:00:31,000 --> 00:00:33,000
-Back to the final two.
+00:00:28,150 --> 00:00:30,650
+and bring my note back to the center.
 
 12
-00:00:33,000 --> 00:00:37,000
-Even after restarting, I can undo the
-restore and keep both versions.
+00:00:30,650 --> 00:00:34,300
+I select the question, pin my next step,
 
 13
-00:00:37,000 --> 00:00:39,000
-Where was I?
+00:00:34,300 --> 00:00:36,900
+and give this desk a name.
 
 14
-00:00:39,000 --> 00:00:44,000
-With Wi-Fi off, I can still see the
-edited note and the listing I removed.
+00:00:38,600 --> 00:00:42,650
+Now I can recognize an earlier decision
+just by the shape of the desk.
 
 15
-00:00:44,000 --> 00:00:46,000
-Check the source.
+00:00:42,650 --> 00:00:46,000
+There it is. Three
+apartments and a note.
 
 16
-00:00:46,000 --> 00:00:50,000
-I approve the saved excerpts. Mistral on
-my Mac points back to the parking note.
+00:00:46,000 --> 00:00:48,650
+I preview the comparison, then confirm.
 
 17
-00:00:50,000 --> 00:00:52,000
-Station 10, right on cue.
+00:00:48,650 --> 00:00:50,950
+Maple House is back.
 
 18
-00:00:52,000 --> 00:00:56,000
-A longer document reopens at the saved
-scroll position. My selection and next
-step are still there.
+00:00:51,000 --> 00:00:55,500
+Even after a restart,
+I can undo that switch.
 
 19
-00:00:56,000 --> 00:00:58,000
-Keep a way back.
+00:00:57,650 --> 00:01:00,650
+Back at my shortlist,
+I ask, where was I?
 
 20
-00:00:58,000 --> 00:01:02,000
-Deleting a save takes confirmation. The
-current desk and Undo checkpoint are
-protected.
+00:01:00,650 --> 00:01:03,500
+Even offline, Rewind shows what changed.
 
 21
-00:01:02,000 --> 00:01:04,000
-A broken database.
+00:01:03,500 --> 00:01:06,650
+I removed Maple House
+and edited the note.
 
 22
-00:01:04,000 --> 00:01:08,000
-Codex ran PICO CLI tests and damaged a
-test copy. Rewind recovered the desk from
-a verified backup.
+00:01:06,650 --> 00:01:09,300
+If I choose to share these
+excerpts with my Mac,
 
 23
-00:01:08,000 --> 00:01:09,000
-One call left.
+00:01:09,300 --> 00:01:13,700
+Mistral suggests a call
+and points to the source.
 
 24
-00:01:09,000 --> 00:01:12,000
-Ask Oak Court about parking. Above $75 a
-month, Riverside wins.
+00:01:13,700 --> 00:01:16,000
+It works for longer documents too.
+
+25
+00:01:16,000 --> 00:01:18,600
+Watch where this travel plan opens.
+
+26
+00:01:18,600 --> 00:01:20,250
+Station ten is still selected.
+
+27
+00:01:20,250 --> 00:01:22,400
+My reminder says, check fares.
+
+28
+00:01:22,400 --> 00:01:24,650
+I can keep typing right there.
+
+29
+00:01:24,650 --> 00:01:26,500
+I can delete old saves,
+
+30
+00:01:26,500 --> 00:01:30,550
+but my current desk and the one
+I need for Undo are protected.
+
+31
+00:01:30,550 --> 00:01:32,500
+I tested Rewind with Codex,
+
+32
+00:01:32,500 --> 00:01:36,650
+using the PICO command line
+to repeat controller taps.
+
+33
+00:01:36,650 --> 00:01:40,100
+I forced a storage error,
+then damaged a test database.
+
+34
+00:01:40,100 --> 00:01:42,600
+Rewind restored a verified copy.
+
+35
+00:01:42,600 --> 00:01:45,300
+So now I know exactly what to ask.
+
+36
+00:01:45,300 --> 00:01:49,350
+Does parking cost more than
+seventy-five dollars a month?

@@ -1,29 +1,27 @@
 # YouTube upload copy
 
-**Title** — Rewind | The $75 question • PICO Space Program
+**Title** — Rewind | Is the apartment really $75 cheaper? | PICO Space Program
 
-**Video** — [Rewind.mp4](Rewind.mp4) · **Thumbnail** — [cover.jpg](cover.jpg) · **English text track** — [Rewind.en.srt](Rewind.en.srt)
+[Upload video](Rewind.mp4) · [Thumbnail](cover.jpg) · [English captions](Rewind.en.srt)
 
-Choose Public visibility for the competition. Verify playback in a signed-out browser before copying the watch URL into Devpost.
+Use Public visibility for the competition. Check signed-out playback and paste the watch URL into Devpost.
 
 ## Description
 
-Oak Court is $75 cheaper than Riverside. Or is it? The missing parking fee could change the answer.
+Oak Court costs $75 less per month. Riverside includes parking. What was the one question I still needed to ask?
 
-Rewind is a native PICO spatial workspace for decisions that take more than one sitting. Save a desk, browse miniature versions of it, restore an earlier comparison and check the question you left yourself. The saved recap works offline. A paired Mac can optionally suggest a next step with references to the original notes.
+Rewind saves a spatial desk on PICO so I can pick up an interrupted decision. I can recognize a layout on the timeline, restore a comparison, undo the switch, or return to the exact passage and reminder I left myself.
 
-Recenter a panel, select a passage and pin a next step. Resume brings back your selection and scroll position. The timeline protects your current and Undo saves from deletion. A separate test shows recovery from a damaged local database.
+00:00 The missing parking fee
+00:18 Arrange the workspace and save a checkpoint
+00:37 Preview, restore and undo
+00:56 Offline recap and optional Mac AI
+01:13 Resume a passage and protect saved work
+01:30 Controller tests and database recovery
 
-Recorded in the official PICO emulator using the demo and an isolated QA build. Includes labeled emulator stills, English on-screen text and an original AI-generated instrumental soundtrack. No narration.
+Try Rewind on the official PICO emulator
+https://github.com/ritesh-1912/Rewind-Pico-Hackathon/blob/main/submission/judges.md
 
-00:00 The $75 question
-00:11 Save a passage and a next step
-00:25 Restore and undo
-00:37 Offline recap and optional Mac AI
-00:50 Reading recovery, protected saves and database testing
-
-Try Rewind and see the setup instructions at https://github.com/ritesh-1912/Rewind-Pico-Hackathon/blob/main/submission/judges.md
-
-Built with Kotlin and the PICO Spatial SDK. Codex assisted development and PICO CLI testing. Optional inference runs locally via Ollama and Mistral. The soundtrack was made with OpenAI Sound.
+Recorded on the official emulator with fictional data. The demo and isolated QA sessions include labeled stills. The optional AI runs on a paired Mac with Ollama and Mistral. Codex assisted Kotlin development and PICO CLI testing. OpenAI Sound generated the English narration and original instrumental music.
 
 #PICOSpaceProgram

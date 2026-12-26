@@ -1,6 +1,6 @@
 # Try Rewind on the PICO emulator
 
-[Download Rewind-Demo.apk](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/c9eb83dc6d945ad2bc22ef58defdfd1cefa049c5/releases/recovery/Rewind-Demo.apk) · [Verification checksum](../releases/recovery/SHA256SUMS)
+[Download Rewind-Demo.apk](https://raw.githubusercontent.com/ritesh-1912/Rewind-Pico-Hackathon/b6eefd83417132266a5b69fd316dc9c6489c263a/releases/submission/Rewind-Demo.apk) · [Verification checksum](../releases/submission/SHA256SUMS)
 
 The free, Android debug-signed APK includes all the recovery features. The film also shows tests from the isolated QA build. It has its own app ID, dev.rewind.demo. Use the official ARM64 PICO emulator with the right controller. Close other app windows if they overlap. No account or cloud service is required to explore a desk, save, restore or read the local recap.
 
@@ -22,6 +22,8 @@ adb shell am start -W -n dev.rewind.demo/dev.rewind.LaunchActivity
 - The app stores a verified copy on the same device. If the database becomes unreadable, recovery requires confirmation and may omit work newer than the copy. [See the isolated fault tests](../checks/recovery/README.md). Do not damage your own files to test recovery.
 
 ## Replay the apartment comparison
+
+If you saved a practice checkpoint above, restore Final two before starting this sequence.
 
 1. Look for Final two with Oak Court, Riverside and an amber note. If returning to another saved desk, restore Final two first.
 2. Select Timeline and the Rent comparison preview. Confirm the third listing is visible. Select Restore twice in the same location. The app should still ask for confirmation. Select Confirm restore at the top. Maple House returns.
